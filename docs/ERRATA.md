@@ -97,22 +97,23 @@ sha256(generated_simplified)    9511eed31da56d31…
 
 **教训**：清理记录必须附一条可复跑的命令（`ls` + `sha256sum`），否则等于没记。
 
-## E8. 已发布包内 `OFL.txt` 的来源描述仍写 woodblock print（已接受 drift）
+## E8. 已发布包内 `OFL.txt` 的来源描述曾写 woodblock print（旧包接受 drift，当前文件已修）
 
-**范围**：仓库根 `OFL.txt`、`release*/OFL.txt`、以及三个已发布 zip
-（`GuanGeKai-v1.7.2.zip` / `GuanGeKai-B-v1.2.4.zip` / `GuanGeKai-C-v1.3.0.zip`），同哈希 `51aae3b7…`。
+**范围**：`OFL.txt` 第 8 行 "Real (scanned) glyphs ... vectorised from the Ming-dynasty woodblock print"。
 
-**内容**：第 8 行写 "Real (scanned) glyphs ... vectorised from the Ming-dynasty **woodblock print**"，
-与本项目 2026-10-28 的更正（《四书白文》是**明代写本**，非刻本）相反。
+**现状（2026-11-30 复核）**：
 
-**性质**：仅**来源描述**偏差；OFL 1.1 许可正文、许可 URL、版权行（GuanGe Kai / LXGW / Klee）完整，
-**不涉及许可条款、不影响授权与分发**。字体 name 表已在 v1.7.0 起写 `Ming manuscript`，与包内本文件存在措辞不一致。
+- 仓库根 `OFL.txt`、`release/OFL.txt`、`release-b/OFL.txt`、`release-c/OFL.txt` 均已改为
+  **`Ming-dynasty manuscript`**；当前三个发布包 `GuanGeKai-v1.7.3.zip` / `GuanGeKai-B-v1.2.5.zip` /
+  `GuanGeKai-C-v1.4.0.zip` 内 `OFL.txt` 也是 `manuscript`（实测 `unzip -p`）。
+- **历史包** `GuanGeKai-v1.7.2.zip` / `GuanGeKai-B-v1.2.4.zip` / `GuanGeKai-C-v1.3.0.zip` 内仍是
+  `woodblock print`，属发布时快照；按所有者 2026-11-14 裁决**不为此单独 patch 重发**，
+  不改包内文件（否则 `SHA256SUMS` 与 zip 哈希变化，成本大于收益）。
 
-**裁决**（所有者 2026-11-14）：**不改、不为此单独 patch 重发**。
-改包内文件会使 `SHA256SUMS` 与 zip 哈希变化，成本大于收益。
+**性质**：仅**来源描述**偏差；OFL 1.1 许可正文、许可 URL、版权行完整，不涉及许可条款、不影响授权与分发。
 
-**将来**：若因其他原因重新打包，**必须顺带把该句改为 `Ming manuscript`**（成本为零；仅在完全无重打包计划时保持现状）。
-新增的许可来源检查只对**新构建**生效，不做追溯阻断。
+**将来**：若因其他原因重新打包历史包，必须顺带把该句改为 `Ming manuscript`；
+新增许可来源检查只对**新构建**生效，不做追溯阻断。
 
 ## E9. 「真迹地板 5.16 / GAN 5.92 / 差 15%」口径不成立（已撤回）
 
@@ -159,3 +160,34 @@ sha256(generated_simplified)    9511eed31da56d31…
 不设阈值、不比较版本、不进质量卡、不进发布清单。真损失只能靠**看图**判（复核包）。
 
 **关联**：D21（康熙项目，刻本同理）、E28（拓扑口径作废）、E9（跨字集相除作废）。
+
+## E12. Real.ttf 与 Regular.ttf 的同字真字轮廓点结构不一致（2026-11-30 登记，待决策）
+
+**症状**：发布承诺“Real 是 Regular 的真字子集”，但两个文件同一字的真字轮廓**点结构不同**：
+`GuanGeKai-Regular.ttf` 的真字来自 `work/real_contours.jsonl` 缓存，`GuanGeKai-Real.ttf`
+来自 `07_build_real.py` 从 `work/masks/` 重新描摹。每条轮廓相差 1 个隐式闭合点。
+
+**实测（审计 2026-11-14，写 `/tmp` 复核）**：
+
+```text
+07 --reuse-contours（缓存）  → 5733ca42f8a389d2…（非发布字体）
+07 重描摹（发布路径）        → bf278ab1631bdb0d…（= 发布 Real = release-a.json 记录）
+逐字比较                      1,675/1,675 字的点结构不同（每个轮廓 +1 点）
+128px 渲染                    12/1,675 字有像素差；最差 崇 IoU 0.99683、轉 0.99782，其余 ≤5 px
+```
+
+**机制**：`scripts/fontbuild.py` 的 `rec.moveTo(c["start"])` 直接传 list 类型；缓存路径的点是 `list`、
+内存路径是 `tuple`，fontTools 的 `reversedContour()` 用 `!=` 判等时 `[x,y] != (x,y)` 恒真，
+于是反向轮廓多插一个隐式闭合点。该行改为 `tuple(c["start"])` 后缓存路径可复现发布 Real 的哈希
+（审计已实测，但**本轮不改代码、不重建**）。
+
+**影响**：视觉不可见（≤5 px、IoU >0.996），但破坏“同字真字轮廓一致”的发布承诺；
+`13_qa` 只比较 glyph/cmap 数量，`83_verify_ab_c.py` 只比哈希与计数，现有发布闸发现不了。
+
+**当前状态（待所有者决策，W1 X-11）**：未修复、未重建、未重发。三个候选方案见
+`audit/r01/AUDIT-RECEIPT.md` 的 X-11 行；在方案选定前：
+- 发布流程按“Real 走重描摹、Regular 用缓存”执行，并在 `data/release-a.json` 记录两条路径指纹；
+- 不得新增“Real 与 Regular 逐点全等”的严格断言（当前制品会失败）；
+- 该差异不进入质量指标解释。
+
+**关联**：P0-2；B 线同类现象已在 `docs/DATA-B.md` 登记（B 发布链以缓存路径为准）。

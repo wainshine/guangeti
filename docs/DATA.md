@@ -128,10 +128,54 @@ d534e504d6aacb90d3ce07ae4f22d7d2bea4519280c64dde42424f8cf99e60f0  build/GuanGeKa
 613e34334d2d0a3edee88410dd54e2d5348284732c3820495cbf249cfd6f3554  GuanGeKai-C-v1.4.0.zip
 ```
 
-历史版本（v1.5.0–v1.6.5、B v1.0.1–v1.2.1、C v1.0.x）见对应 `docs/releases/` 与 `docs/DATA-B/C.md`；不再在本文重复。
-
+历史版本见对应 `docs/releases/` 与 `docs/DATA-B/C.md`；根目录全部 zip 的校验和见 §5.1。
 `release/SHA256SUMS`、`release-b/SHA256SUMS`、`release-c/SHA256SUMS` 是各发布包的逐文件校验和
 （重新打包会变）；B/C 的数据与实验记录见 `docs/DATA-B.md` / `docs/DATA-C.md`。
+
+### 5.1 根目录 zip 校验和（全量，2026-11-30 实测）
+
+> 日期列取文件 mtime（打包/落盘日），与 `release_date`（签核日）可能不同；以文件哈希为唯一身份。
+
+| 文件 | 大小 | 文件日期 | SHA-256 |
+|---|---:|---|---|
+| `GuanGeKai-v1.5.0.zip` | 15.1 MB | 2026-10-25 | `c28f20404593ab302c84d93b90bdc9b6564d8bd1460ef2f0fcd5b7cb9e0b5db6` |
+| `GuanGeKai-v1.5.1.zip` | 15.1 MB | 2026-10-25 | `5c4c59fa62e089fd7225fc2c19ee008a8bf08ab30f67034e0bfbe5492d926dfe` |
+| `GuanGeKai-v1.5.2.zip` | 15.1 MB | 2026-10-25 | `c998d6df4bce9506a94744ce8147908c0336635083c03f50ebc99f03fcbfc3c6` |
+| `GuanGeKai-v1.6.0.zip` | 15.1 MB | 2026-10-26 | `9b25b4d00cae41d69202748504cb5ec6a9fdc4f20afd879aca0e5523202ba4e7` |
+| `GuanGeKai-v1.6.1.zip` | 15.2 MB | 2026-10-26 | `da60260a36357b1eb2bb9804c2d60067c49e27598ff30f3e740eff11b0843beb` |
+| `GuanGeKai-v1.6.2.zip` | 15.2 MB | 2026-10-26 | `42ff45dbf34b64e14e082981faeb1620bab5765f9bb8b0bda24ce5f7c39d8203` |
+| `GuanGeKai-v1.6.3.zip` | 13.8 MB | 2026-10-27 | `b7f613df7dd3f039b3d2fcc1f67f21b81c86f861f19463704eda0ace61cd6bd1` |
+| `GuanGeKai-v1.6.4.zip` | 14.0 MB | 2026-10-27 | `34cc74dcf2050f42fbc238fdd8b43ddd0f8b63b1606d1e54de1623fa7b444ebc` |
+| `GuanGeKai-v1.6.5.zip` | 14.0 MB | 2026-10-27 | `226ef25d43fde048e4b08f930672aa8ac3615c2f4fbe0680eb5520ac52380cf0` |
+| `GuanGeKai-v1.7.0.zip` | 14.0 MB | 2026-10-28 | `57686b31c32c22761eb7a47398bf0726eb207dd384f4e8309ed14fd6a5e74cfd` |
+| `GuanGeKai-v1.7.1.zip` | 14.0 MB | 2026-10-29 | `5cdb5bbf1f37725a39ef06411ffe164b24f63df733f9368747c1b248e37220ac` |
+| `GuanGeKai-v1.7.2.zip` | 14.0 MB | 2026-10-30 | `14483141b854056aa887f6e4be37c78053692419dd304a4e3de432be7256835b` |
+| `GuanGeKai-v1.7.3.zip` | 15.2 MB | 2026-11-15 | `ef81446e30e22ec9189333ed1e81db530b12e1ae89c0c3ebdc82a37ec585e96a` |
+| `GuanGeKai-B-v1.1.0.zip` | 14.3 MB | 2026-10-27 | `c1b33d11dd7c82b925dc357cb2e611e18133ba20fe5ad502c781b329d8d22f82` |
+| `GuanGeKai-B-v1.2.0.zip` | 14.3 MB | 2026-10-27 | `c7c27df64c7f1d4afa103bfea339a2cd1fac50234fe1498bd7effedc1f2e46b8` |
+| `GuanGeKai-B-v1.2.1.zip` | 14.3 MB | 2026-10-27 | `58917b5d71b97480cca109243adbe687f6728e13fd9021cda6eede716cf70a72` |
+| `GuanGeKai-B-v1.2.2.zip` | 14.3 MB | 2026-10-28 | `d9da537640fbac12003ea2d1a13323cdda9187ff9f5bce49fb5e10095ff4b491` |
+| `GuanGeKai-B-v1.2.4.zip` | 14.3 MB | 2026-11-13 | `2537de50f67517696fea70102c97ecb4da0f8bd29d3746baebad629ee4e83c46` |
+| `GuanGeKai-B-v1.2.5.zip` | 14.3 MB | 2026-11-15 | `fce919e25df2587e3f6f193aa3bafabbb40e21948f6297b161997efe111231d6` |
+| `GuanGeKai-C-v1.0.0.zip` | 18.4 MB | 2026-10-28 | `016154dacb5daa6d835b8eefb9f4d10953449f992a0966b6a25910593a5af340` |
+| `GuanGeKai-C-v1.1.0.zip` | 15.0 MB | 2026-10-28 | `d2ca9e6929f13e4b5d025ed0a476c123a996073937a8cc56f71e757267cf3087` |
+| `GuanGeKai-C-v1.2.0.zip` | 15.0 MB | 2026-10-30 | `fbee254515a8187dd9188268a866476f54ef29fe20e1437c89916cdb2f5589fa` |
+| `GuanGeKai-C-v1.2.1.zip` | 14.8 MB | 2026-10-31 | `9acc6463eb6bdcb9ad8852d08586a2bb7bddf5db81bdf40228453c2d3f4a713b` |
+| `GuanGeKai-C-v1.3.0.zip` | 15.0 MB | 2026-11-02 | `4b4737758a342e8ddc59ac60615e846c760564faadfb87760f08bf70639f5498` |
+| `GuanGeKai-C-v1.4.0.zip` | 14.9 MB | 2026-11-15 | `613e34334d2d0a3edee88410dd54e2d5348284732c3820495cbf249cfd6f3554` |
+
+台账缺口（按 W1 X-19 登记）：`GuanGeKai-B-v1.0.1.zip`、`GuanGeKai-C-v1.0.1.zip`、`GuanGeKai-v1.2.0.zip`
+在旧账本中出现过但仓库无制品；标为“账本有记录、制品缺失”，不补造。
+
+### 5.2 发布口径复现边界（P0-1，2026-11-30 登记）
+
+`data/release-a.json` 的 `reproduce` 行只覆盖“真字 → 合字 → 补标点 → QA”，**不重新生成 19,317 个合成字**；
+`work/generated.jsonl` 的 `src=gen/gen80/base` 来自不同 `res/simplify/hardtail` 组合，当前没有单一命令可逐字复现。
+因此：
+
+- 该行可用于复现字体装配与真字子集，不可用于从 PDF 全链复现发布字体的合成字；
+- 完整复现需统一生成驱动（显式主/补位/回退的 ckpt、阈值、res、simplify），属代码批，未完成前不宣称“全链可复现”；
+- 见到 `res 512` 的旧命令一律视为过时（当前发布工作点为 `res 256 / simplify 2.0`）。
 
 ---
 
