@@ -2,8 +2,51 @@
 
 > 回执ID：`RCPT-GGT-20261130-01`｜对应派发单：`yiAgent/reports/w1-dispatch/guangeti.md`
 > 审计轮次：`W1`｜整改执行：编码/整改会话（guangeti）｜回执提交：`2026-11-30`｜复验状态：待复验
-> 整改基线：`audit-baseline: 174692c`（开工 HEAD）｜当前 HEAD：`e09e75b`（本回执提交前）
-> 范围：W1 非代码整改（文档/口径/入口/回执）；不改业务数据、不重建字体、不重打包、不 push、不切分支。
+> 整改基线：`audit-baseline: 174692c`（开工 HEAD）｜本回执提交前 HEAD：`b0158ca`
+> 范围：W1 非代码整改（文档/口径/入口/回执）+ 自审计修复；不改业务数据、不重建字体、不重打包、不 push、不切分支；**未修改 yiAgent**。
+
+## 0. 给治理仓的交付说明（试点结束）
+
+- **回执路径**：`guangeti/audit/r01/AUDIT-RECEIPT.md`（本文件）
+- **回执ID**：`RCPT-GGT-20261130-01`
+- **整改基线 → 当前**：`174692c` → `b0158ca`（本回执自身提交见 `git log -1`）
+- **是否全部闭环**：**否**。已闭环 21 / 部分完成 13 / 未整改 1（P3 脏树）。部分完成项均有明确卡点（重建、C 线执行、B/C 既有未提交文档、owner 裁决），不是“未做”。
+- **验证命令（治理仓）**：
+
+```bash
+cd /Users/wainshine/newAI/yiAgent
+python3 scripts/audit_projects.py --projects guangeti --no-write
+python3 scripts/check_handover.py --projects guangeti
+```
+
+- **yiAgent 状态**：只读使用；`git status --short` 为空，HEAD 仍为 `051b0fca…`（未改 yiAgent）。
+- **commit 列表（`174692c..b0158ca`，20 个）**：
+
+```text
+278a078 docs(repo): 补齐治理入口与版本源
+47fd900 docs(handbook): 对齐三线口径与勘误
+e09e75b docs(release): 补发布签核步骤与包内快照勘误
+bd53c4b docs(audit): 登记 W1 整改回执与交接
+88e2798 docs(audit): 修正回执统计
+b8e8582 docs(handbook): 补齐 C 线边界与项目现状
+425f569 docs(audit): 回执补记 B5 证据
+359d1ea fix(font): 修复 Real 点结构根因并加子集断言
+ac53146 fix(gates): 扩展术语扫描与发布硬闸
+7bc143f docs(audit): 回执登记代码批与 P0-2 修复
+c1db218 fix(threads): 并发硬约束写入生成入口
+deab960 docs(audit): 回执登记并发批
+c10a65f fix(repro): 生成原子写与检查点元数据
+21662a5 docs(audit): 回执登记可复现批
+81b0a91 fix(repro): E39/E40 证据、fallback 原子追加、训练日志
+52a7e36 docs(audit): 回执登记 E39/E40 证据批
+73b996b fix(release): 单一混合生成驱动与排序原子写
+b59c32e docs(audit): 回执登记生成驱动与 X-33 闭环
+d2ab512 fix(audit): 自审计修复驱动计数与门禁输出
+b0158ca docs(audit): 登记 W1 自审计报告
+```
+
+- **自审计报告**：`guangeti/audit/r01/SELF-AUDIT-2026-11-30.md`（发现并修复 F1–F4；F1 是会导致 109 全量生成错误中止的真实缺陷）。
+- **制品完整性**：`build/`、`release*/`、`data/` 在本轮 commit 中无变更；`83_verify_ab_c.py` 打印 `A/B INTACT`。
 
 ## 1. 整改总览
 
@@ -15,15 +58,9 @@
 | 未整改 | 1 | P3 1 项（M-P3-dirty） |
 | 申请豁免 | 0 | 无；P3 脏树需业主裁决 |
 
-一句话结论：P2 入口文件与 P0/P1 中可文档闭环的项已落地并提交；P0-2/P0-1 的代码/重建部分、P1 门禁脚本与可复现性属“代码批”，未获批准前不做；P3 既有脏树保持原样。
+一句话结论：P2 全部闭环；P0 1 已闭环/3 部分；P1 13 已闭环/10 部分；P3 1 未整改。**W1 未全部闭环**，剩余项已写明是“重建/C 线/脏文档/owner 裁决”等外部条件，不是未执行。
 
-主要 commit：
-
-```text
-278a078 docs(repo): 补齐治理入口与版本源
-47fd900 docs(handbook): 对齐三线口径与勘误
-e09e75b docs(release): 补发布签核步骤与包内快照勘误
-```
+主要 commit：见 §0 的完整列表（20 个）；本回执自身提交见 `git log -1`。
 
 ## 2. 问题闭环明细
 
