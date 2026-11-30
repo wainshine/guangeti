@@ -115,8 +115,14 @@ def attach_cells(vl, cells, max_frac=0.70):
         l["cells"].sort(key=lambda c: c["y0"])
 
 
-def assign_chars(vl):
-    """Attach one character (and its transcript offset) to each cell of a line."""
+def assign_chars(vl, on_mismatch: str = "quarantine"):
+    """Attach one character (and its transcript offset) to each cell of a line.
+
+    If a line's cell count does not match its OCR character count, the old code
+    interpolated characters by y position. That fabricated labels for merged,
+    split or missing cells. The default is now to quarantine the whole line:
+    cells keep no OCR label and carry ``count_mismatch`` for downstream audit.
+    """
     off = 0
     for l in vl:
         chars = strip_cjk(l["text"])
@@ -131,7 +137,7 @@ def assign_chars(vl):
         if len(chars) == len(grp):
             for j, (c, ch) in enumerate(zip(grp, chars)):
                 c["ocr"], c["ocr_score"], c["pos"] = ch, l["score"], l["off"] + j
-        else:
+        elif on_mismatch == "interpolate":
             y0, y1 = grp[0]["y0"], grp[-1]["y1"]
             centres = [(c["y0"] + c["y1"]) / 2 for c in grp]
             for j, ch in enumerate(chars):
@@ -139,6 +145,11 @@ def assign_chars(vl):
                 k = int(np.argmin([abs(cy - ey) for cy in centres]))
                 if not grp[k]["ocr"]:
                     grp[k]["ocr"], grp[k]["ocr_score"], grp[k]["pos"] = ch, l["score"] * 0.9, l["off"] + j
+        else:
+            for c in grp:
+                c["count_mismatch"] = True
+                c["line_chars"] = len(chars)
+                c["line_cells"] = len(grp)
 
 
 def main():
@@ -154,6 +165,8 @@ def main():
     ap.add_argument("--fix", default=str(ROOT / "data" / "reference-b" / "ocr_fix.json"),
                     help="curated map ocr_char -> ref_char for OCR modernisations/misreads; "
                          "applied to every cell, independent of page alignment")
+    ap.add_argument("--on-count-mismatch", choices=("quarantine", "interpolate"), default="quarantine",
+                    help="line whose cells != OCR chars: quarantine (default) or legacy interpolation")
     ap.add_argument("--coherent", type=float, default=0.90,
                     help="a page whose per-cell OCR/ref agreement is above this is trusted "
                          "for ref fallback; below it the reference mapping is considered "
@@ -180,7 +193,7 @@ def main():
     for page in pages:
         vl = page_lines(ocr.get(page, {}).get("lines", []))
         attach_cells(vl, by_page[page])
-        assign_chars(vl)
+        assign_chars(vl, args.on_count_mismatch)
         pc = [c for l in vl for c in l["cells"]]
         for c in by_page[page]:
             c.setdefault("ocr", "")
@@ -282,7 +295,9 @@ def main():
             c["align_rate"] = rate
             c["low_align"] = bool(rate < args.min_align)
             c["coherent"] = coh.get(page, 0.0) >= args.coherent
-            if not o and not r and c.get("nolines"):
+            if c.get("count_mismatch"):
+                c["label"], c["label_src"] = "", "count_mismatch"
+            elif not o and not r and c.get("nolines"):
                 c["label"], c["label_src"] = "", "nolines"
             elif o:
                 # OCR is the primary source.  Two curated tables then apply:

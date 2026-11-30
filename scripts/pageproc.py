@@ -345,7 +345,7 @@ def analyze_page(rgb: np.ndarray, min_comp_area: int = 60, s: float = 1.0,
 
     cols = column_boxes(mask)
     if not cols:
-        return dict(angle=ang, columns=[], cells=[], mask=mask, lab=np.zeros_like(mask),
+        return dict(angle=ang, columns=[], cells=[], slots=[], mask=mask, lab=np.zeros_like(mask),
                     block=(bx0, by0, bx1, by1), pitch=320.0)
     pitch = estimate_pitch(mask, cols, lo=pitch_range[0], hi=pitch_range[1])
 
@@ -433,7 +433,17 @@ def analyze_page(rgb: np.ndarray, min_comp_area: int = 60, s: float = 1.0,
                           slot_y0=y0, slot_y1=y1, col_x0=x0, col_x1=x1,
                           comp_ids=ids, ink=float(sub.mean())))
     cells.sort(key=lambda c: (c["col"], c["row"]))
-    return dict(angle=ang, columns=cols, cells=cells, mask=mask, lab=lab,
+    # Slots are the full grid (including blanks); cells are only the filled ones.
+    # Emit slots for downstream gap-aware alignment without changing cells.jsonl.
+    slots = []
+    for k, (ci, ri, x0, x1, y0, y1) in enumerate(cell_ranges):
+        ids = assign.get(k, [])
+        sub = mask[y0:y1, x0:x1]
+        slots.append(dict(col=ci, row=ri, x0=int(x0), y0=int(y0), x1=int(x1), y1=int(y1),
+                          slot_y0=int(y0), slot_y1=int(y1),
+                          filled=bool(ids), comps=len(ids),
+                          ink=round(float((sub > 0).mean()) if sub.size else 0.0, 4)))
+    return dict(angle=ang, columns=cols, cells=cells, slots=slots, mask=mask, lab=lab,
                 block=(bx0, by0, bx1, by1), pitch=pitch)
 
 

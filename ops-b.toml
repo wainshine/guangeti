@@ -1,0 +1,191 @@
+# ops.toml — guangeti · B 线（史记）模板
+#
+# 由项目会话复制到 guangeti 仓库根并改名为 ops-b.toml 后再生效。
+# 校验：dshfont stage lint --repo /Users/wainshine/newAI/guangeti --ops ops-b.toml
+# 只看状态：dshfont state --repo ... --ops ops-b.toml
+#
+# 命令参数以各脚本 --help 为准；本项目尚未落地 `--device` 开关，
+# 所以生成阶段的设备一致性由项目在执行时保证（P1 验收注意）。
+
+schema_version = "0.2"
+
+[project]
+id = "guangeti"
+name = "馆阁楷 B 线（史记）"
+line = "B"
+python = "python3"          # 改成项目实际解释器 / venv
+# env = { }                 # 需要时在此追加阶段环境变量
+
+[contract]
+version = "0"
+
+[pins]
+dshcore = "0.1.0"
+dshfont = "0.1.0"
+
+[pipeline]
+work = "work-b"
+# Minimum artifacts a B build must have. Contract check treats missing/empty
+# entries as violations; edit this list when the pipeline contract changes.
+artifacts = [
+  "work-b/cells.jsonl",
+  "work-b/labeled.jsonl",
+  "work-b/chosen.jsonl",
+  "work-b/norm.json",
+  "work-b/pairs/pairs.npz",
+  "work-b/real_contours.jsonl",
+]
+order = ["segment", "ocr", "label", "select", "norm", "real", "pairs", "train", "generate", "fallback", "build", "qa", "package"]
+
+[enums]
+generated_src = ["gen", "gen80", "gen_ht", "base"]
+
+[maps]
+provenance = { gen = "gan", gen80 = "gan", gen_ht = "gan_ht", base = "ribbon_fb" }
+
+[stages.segment]
+name = "切字"
+runner = "font"
+cmd = "{python} scripts/51_segment_b.py --out work-b"
+inputs = ["--"]
+outputs = ["work-b/cells.jsonl"]
+checks = ["cells 数量与页数匹配", "纠偏失败标记 dewarp_fail"]
+resource_class = "batch"
+children = 6
+
+[stages.ocr]
+requires = ["segment"]
+name = "识字"
+runner = "font"
+cmd = "{python} scripts/52_ocr_b.py --out work-b/ocr_pages.jsonl"
+inputs = ["work-b/cells.jsonl"]
+outputs = ["work-b/ocr_pages.jsonl"]
+checks = ["逐页 OCR 结果完整"]
+resource_class = "batch"
+children = 4
+
+[stages.label]
+requires = ["ocr"]
+name = "标字"
+runner = "font"
+cmd = "{python} scripts/54_label_b.py --work work-b"
+inputs = ["work-b/cells.jsonl", "work-b/ocr_pages.jsonl"]
+outputs = ["work-b/labeled.jsonl"]
+checks = ["对齐率、低置信标记待复核"]
+resource_class = "batch"
+children = 4
+
+[stages.select]
+requires = ["label"]
+name = "选优"
+runner = "font"
+cmd = "{python} scripts/05_select.py --work work-b --min-samples 2 --drop-flag low_align"
+inputs = ["work-b/labeled.jsonl"]
+outputs = ["work-b/chosen.jsonl"]
+checks = ["同字多实例的稳健选优"]
+resource_class = "batch"
+children = 6
+
+[stages.norm]
+requires = ["select"]
+name = "归一"
+runner = "font"
+cmd = "{python} scripts/06_norm.py --work work-b --pitch-floor 100"
+inputs = ["work-b/chosen.jsonl"]
+outputs = ["work-b/norm.json"]
+checks = ["字面框归一参数与 release-b.json 一致"]
+resource_class = "batch"
+children = 1
+
+[stages.real]
+requires = ["norm"]
+name = "描真迹"
+runner = "font"
+cmd = "{python} scripts/57_build_real_b.py --work work-b --out build/GuanGeKai-B-Real.ttf"
+inputs = ["work-b/chosen.jsonl", "work-b/norm.json"]
+outputs = ["work-b/real_contours.jsonl", "build/GuanGeKai-B-Real.ttf"]
+checks = ["轮廓数与 real 字数一致"]
+resource_class = "batch"
+children = 4
+
+[stages.pairs]
+requires = ["real"]
+name = "造训练对"
+runner = "font"
+cmd = "{python} scripts/08_make_pairs.py --work work-b --out work-b/pairs/pairs.npz"
+inputs = ["work-b/chosen.jsonl", "work-b/norm.json"]
+outputs = ["work-b/pairs/pairs.npz"]
+checks = ["X/Y 为 256x256 uint8", "chars 与 chosen 对齐"]
+resource_class = "batch"
+children = 6
+
+[stages.train]
+requires = ["pairs"]
+name = "GAN 训练"
+runner = "ops"
+cmd = "{python} scripts/21_train_gan.py --data work-b/pairs/pairs.npz --epochs 80 --save-every 10 --hinge --patchgan --out work-b/ckpt/b.pt --ckpt-dir work-b/ckpt"
+inputs = ["work-b/pairs/pairs.npz"]
+outputs = ["work-b/ckpt/b_ep080.pt"]
+checks = ["核心轮次快照保留", "best_dice 记录在 ckpt"]
+resource_class = "train"
+children = 6
+
+[stages.generate]
+requires = ["train"]
+name = "GAN 生成（含守卫）"
+runner = "font"
+cmd = "{python} scripts/60_generate_b.py --work work-b --method gan --ckpt work-b/ckpt/b_ep080.pt --out work-b/generated_gan.jsonl"
+inputs = ["work-b/ckpt/b_ep080.pt"]
+outputs = ["work-b/generated_gan.jsonl"]
+checks = ["守卫触发集合与 release-b.json 记录一致"]
+resource_class = "batch"
+children = 6
+
+[stages.fallback]
+requires = ["generate"]
+name = "ribbon 回退"
+runner = "font"
+cmd = "{python} scripts/61_fill_fallback_b.py --work work-b --out work-b/generated.jsonl"
+inputs = ["work-b/generated_gan.jsonl"]
+outputs = ["work-b/generated.jsonl"]
+checks = ["回退字 provenance=ribbon_fb"]
+resource_class = "batch"
+children = 4
+
+[stages.build]
+requires = ["fallback"]
+name = "组字"
+runner = "font"
+cmd = "{python} scripts/62_build_full_b.py --work work-b --out build/GuanGeKai-B-Regular.ttf"
+inputs = ["work-b/generated.jsonl", "work-b/real_contours.jsonl"]
+outputs = ["build/GuanGeKai-B-Regular.ttf", "build/GuanGeKai-B-Real.ttf"]
+checks = ["cmap 21,034", "real 子集断言"]
+resource_class = "batch"
+children = 1
+
+[stages.qa]
+requires = ["build"]
+name = "字体 QA"
+runner = "font"
+cmd = "{python} scripts/63_qa_b.py --font build/GuanGeKai-B-Regular.ttf --outdir work-b/qa"
+inputs = ["build/GuanGeKai-B-Regular.ttf"]
+outputs = ["work-b/qa"]
+checks = ["覆盖率/空字形/同框冲突", "孔洞诊断只报告不硬判"]
+resource_class = "batch"
+children = 1
+
+[stages.package]
+requires = ["qa"]
+name = "打包（人闸）"
+runner = "font"
+cmd = "{python} scripts/64_package_b.py --work work-b --out release-b --readme README-B.md"
+inputs = ["build/GuanGeKai-B-Regular.ttf", "data/release-b.json"]
+outputs = ["release-b/SHA256SUMS"]
+checks = ["SHA256SUMS 末算", "字体比输入新的即 ABORT"]
+human_gate = true
+resource_class = "batch"
+children = 1
+
+[policy]
+review_min_label = 24
+review_min_conformance = 80

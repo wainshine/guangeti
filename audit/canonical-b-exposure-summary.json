@@ -1,0 +1,15 @@
+{
+  "ttf": "release-b/GuanGeKai-B-Regular.ttf",
+  "ttf_sha256": "544ce807bbe5de9589e67e5d4e408ca43cc848ac544f478b95cc51ccca755c71",
+  "chosen_sha256": "8a8dc1250e13a93299c4ba07b7f0b1aca9abe72499f39947112f962eb237fb6a",
+  "provenance_sha256": "19b4d2ce9bcaa352c0b15362d7668a5fbb79c015364485927888efedb2c03890",
+  "rows": 4073,
+  "tiers": {
+    "high": 168,
+    "medium": 1462,
+    "normal": 2443
+  },
+  "real_chars": 4073,
+  "cmap": 21034,
+  "note": "candidate exposure inventory; risk tiers are screening, not confirmed label errors; no release change; owner review required"
+}

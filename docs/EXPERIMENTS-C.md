@@ -511,10 +511,10 @@ C 线同口径为 8.3%；REPORT 原写 2.9% 只数了 `gan_fallback.json`（602�
 
 **状态（2026-11-14 所有者裁决）：失败/归档，不采用。** 651 chosen、109 clean（61 个训练时见过）、
 真正未见仅 47 字，未见集上 chamfer 不占优；不再重训，不再进入 v1.3/v1.4/GAN 路线讨论。
-产物保留在 `work-c-big/` 作历史记录，代码在原位归档、不维护。
+2026-11-15 已清理：只保留报告、指标、样张、chosen/labeled、单张 QA 和 C-Big-Real；14 个 checkpoint 与 generated/pairs 等已删除。代码在原位归档、不维护。
 
 **C10 训练状态**：`21_train_gan.py` 的 `--val-data` 已改为按新 `val_chars` 重算 `tr`（污染修复），但
-`work-c-big/ckpt/cbig_ep100.pt` **仍是旧训练产物，未重训**；按失败归档，不再重训。
+`work-c-big/ckpt/cbig_ep100.pt` 等权重已于 2026-11-15 清理删除；失败结论不变，不再重训。
 
 **C11 面板状态**：旧 `report/panel_big_vs_c.png` 为 MPS 生成，已作废；`104_eval_big_c.py` 已改 CPU，
 但 CPU 面板尚未重生成。

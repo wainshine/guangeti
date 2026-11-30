@@ -34,7 +34,7 @@ PDF = ROOT / "史记.二十四册.传姜立纲抄本.新加坡国立大学藏.�
 
 
 def process_page(args):
-    page_no, dpi, outdir, pad, maskdir, s, plo, phi, dump, bfrac = args
+    page_no, dpi, outdir, pad, maskdir, s, plo, phi, dump, bfrac, dump_gaps, cell_qa = args
     outdir, maskdir = Path(outdir), Path(maskdir)
     cv2.setNumThreads(1)
     try:
@@ -75,8 +75,21 @@ def process_page(args):
                            block_frac=bfrac, mask=ink)
         mask, lab = res["mask"], res["lab"]
         pitch = res["pitch"]
+        gaps = []
+        if dump_gaps:
+            for sl in res.get("slots", []):
+                gaps.append(dict(page=page_no, col=sl["col"], row=sl["row"],
+                                 x0=sl["x0"], y0=sl["y0"], x1=sl["x1"], y1=sl["y1"],
+                                 slot=[sl["slot_y0"], sl["slot_y1"]],
+                                 filled=sl["filled"], comps=sl["comps"], ink=sl["ink"]))
         rows = []
         for c in res["cells"]:
+            if cell_qa:
+                p = float(res.get("pitch") or 1)
+                w = float(c["x1"] - c["x0"]); h = float(c["y1"] - c["y0"])
+                sh = max(1, c.get("slot_y1", c["y1"]) - c.get("slot_y0", c["y0"]))
+                if h / p < 0.35 or w / p > 1.30 or (h / p > 1.40 and h / sh > 1.05):
+                    continue
             x0, y0, x1, y1 = c["x0"], c["y0"], c["x1"], c["y1"]
             w, h = x1 - x0, y1 - y0
             if (w < pitch * 0.28 and h < pitch * 0.28) or w > pitch * 1.8 or h > pitch * 1.8:
@@ -111,10 +124,10 @@ def process_page(args):
                     pitch=round(pitch, 1), cells=len(rows),
                     max_shift=info.get("max_shift_px"),
                     t_dewarp=round(t1 - t0, 2), t_all=round(time.time() - t0, 2))
-        return page_no, rows, stat, None
+        return page_no, rows, gaps, stat, None
     except Exception:
         import traceback
-        return page_no, [], {}, traceback.format_exc()
+        return page_no, [], [], {}, traceback.format_exc()
 
 
 def main():
@@ -132,6 +145,10 @@ def main():
                     help="text-block density threshold; lower keeps short columns "
                          "(the 卷末 date column often has 3-4 characters)")
     ap.add_argument("--dump-dir", default="", help="optionally save the rectified page images")
+    ap.add_argument("--dump-gaps", action="store_true",
+                    help="write out/gaps.jsonl with every grid slot, including blanks")
+    ap.add_argument("--cell-qa", action="store_true",
+                    help="B-only: drop flat/stamp, wide/tall merged cells (default off; A untouched)")
     args = ap.parse_args()
 
     out = Path(args.out)
@@ -154,16 +171,18 @@ def main():
         pages = list(range(n))
 
     tasks = [(p, args.dpi, cells_dir, args.pad, str(mask_dir), args.scale,
-              args.pitch_lo, args.pitch_hi, args.dump_dir, args.block_frac) for p in pages]
+              args.pitch_lo, args.pitch_hi, args.dump_dir, args.block_frac, args.dump_gaps, args.cell_qa) for p in pages]
     t0 = time.time()
-    all_rows, stats = [], []
+    all_rows, all_gaps, stats = [], [], []
     import multiprocessing as mp
     ctx = mp.get_context("fork")
     with ctx.Pool(args.workers) as pool:
-        for i, (pno, rows, stat, err) in enumerate(pool.imap_unordered(process_page, tasks)):
+        for i, (pno, rows, gaps, stat, err) in enumerate(pool.imap_unordered(process_page, tasks)):
             if err:
                 print(f"[ERR] page {pno}: {err.splitlines()[-1]}", flush=True)
             all_rows.extend(rows)
+            if args.dump_gaps:
+                all_gaps.extend(gaps)
             if stat:
                 stats.append(stat)
             if i % 20 == 0:
@@ -177,6 +196,12 @@ def main():
     with open(out / "page_stats.jsonl", "w") as f:
         for r in stats:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    if args.dump_gaps:
+        all_gaps.sort(key=lambda r: (r["page"], r["col"], r["row"]))
+        with open(out / "gaps.jsonl", "w") as f:
+            for r in all_gaps:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        print(f"gaps: {len(all_gaps)} slots ({sum(1 for r in all_gaps if not r['filled'])} blanks) -> {out / 'gaps.jsonl'}")
     pitches = [r["pitch"] for r in stats if r.get("cells")]
     print(f"done: {len(all_rows)} cells from {len(stats)} pages in {time.time()-t0:.0f}s")
     if pitches:
