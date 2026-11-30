@@ -11,8 +11,8 @@
 |---|---|---|
 | 派发单问题总数 | 35 | P0 4 + P1 23 + P2 7 + P3 1；另 E-P1-03 已消项 |
 | 已闭环 | 13 | P2 7 项 + P1 5 项（X-15/X-16/X-20/X-23/X-25）+ P0 1 项（X-14） |
-| 部分完成 | 12 | P0 3 项（X-11/X-12/X-13）+ P1 9 项；卡点/代码批见第 2、4 节 |
-| 未整改 | 10 | P1 9 项（X-21/X-26/X-28/X-29/X-32..X-36）+ P3 1 项 |
+| 部分完成 | 13 | P0 3 项（X-11/X-12/X-13）+ P1 10 项；卡点/代码批见第 2、4 节 |
+| 未整改 | 9 | P1 8 项（X-21/X-26/X-28/X-32..X-36）+ P3 1 项 |
 | 申请豁免 | 0 | 无；P3 脏树需业主裁决 |
 
 一句话结论：P2 入口文件与 P0/P1 中可文档闭环的项已落地并提交；P0-2/P0-1 的代码/重建部分、P1 门禁脚本与可复现性属“代码批”，未获批准前不做；P3 既有脏树保持原样。
@@ -43,15 +43,15 @@ e09e75b docs(release): 补发布签核步骤与包内快照勘误
 | X-19 | P1 | DATA.md §5.1 新增根目录 25 个 zip 全量表（哈希/大小/日期）；登记 3 个“账本有记录、制品缺失”；§5.2 复现边界 | `docs/DATA.md` | 47fd900 | `python3 - <<'PY'`（见第 3 节 X-19） | 25 行表；B 线历史 zip 台账未改（`DATA-B.md` 既有未提交改动，保持不动） | 部分完成（B 段与自动核对脚本未做） |
 | X-20 | P1 | 核对同字地板已落盘并修正文档 | 未改（核对） | — | `python3 -c "import json;d=json.load(open('work/chamfer_floor.json'));print(d['median'],d['ci95_bootstrap'],d['gan_clean617']['median'])"` | `5.422 [5.281,5.604] 6.126`；ERRATA E9 已撤回 5.16/5.92/15% | 已闭环 |
 | X-21 | P1 | 未做：E39/E40 指标落盘与混合生成固化为脚本 | — | — | — | 文件不存在（`work/e39_e40_metrics.json`） | 未整改（代码批 C3） |
-| X-22 | P1 | PROJECT_STATE 增“文档状态”说明与 §8.0 当前未决 / §8.1 历史未决分区；§7.2 登记 E12 | `docs/PROJECT_STATE.md` | 47fd900 | `grep -n "8.0 当前未决" docs/PROJECT_STATE.md` | 分区存在；§12–§20 标为历史 | 部分完成（全文重写未做，仅收敛现状段） |
+| X-22 | P1 | PROJECT_STATE 增“文档状态”说明、§8.0 当前未决 / §8.1 历史分区；B5 再更新 §0 快速开始、§4 流水线、§6 方案表、§7.3 三线缺陷指针 | `docs/PROJECT_STATE.md` | 47fd900; b8e8582 | `grep -n "8.0 当前未决\|## 6. 为什么合成字" docs/PROJECT_STATE.md` | 当前状态段已与 2026-11-30 对齐；§12–§20 标历史 | 部分完成（仍非全文重写，方法演进史/历史档案未三分） |
 | X-23 | P1 | 核对 README 已为 v1.7.3/2,261/6.13/4.1%，无 0.549/5.92/5.16/21,036/“去色”旧口径 | 未改（核对） | — | `grep -nE "0.549\|5\\.92\|5\\.16\|21,036\|去色" README.md` | 无命中；README 头部与字库构成为当前值 | 已闭环 |
 | X-24 | P1 | DATA/GLOSSARY/CONVENTIONS/method 对齐：method 2,292→2,261、C ribbon 1,313/1,899、97 状态、DATAB/C 指针；CONVENTIONS 标历史快照 | `docs/DATA.md`；`docs/GLOSSARY.md`；`docs/CONVENTIONS.md`；`docs/method.md` | 47fd900 | `grep -n "1,675 提到万级" docs/method.md`；`grep -n "1,899" docs/GLOSSARY.md docs/CONVENTIONS.md` | 旧口径已改；CONVENTIONS 顶部标“历史迁移记录” | 部分完成（DATA-B/C 正文既有未提交改动，未触碰） |
 | X-25 | P1 | 核对 release-a/b/c 的 date semantics 与 AGENTS v1.3.0 release_date 11-02 | 未改（核对） | — | `grep -n "release_date\|date_semantics\|release_date_basis" data/release-a.json data/release-b.json data/release-c.json` | 三文件均有日期语义；AGENTS 写 v1.3.0 发布日 2026-11-02 | 已闭环 |
 | X-26 | P1 | 未做：97 扫描目标缺 docs/index.html/REPORTS、OFL/LICENSE；正则已含 44/21,036 | — | — | `grep -n "targets" scripts/97_check_terms.py` | 现有 targets 未含 OFL/LICENSE | 未整改（代码批 C2） |
 | X-27 | P1 | ERRATA E3 更新为当前三包 README 版本并登记包内相对链接风险；E4 记录当前图片文件名/日期 | `docs/ERRATA.md` | e09e75b | `grep -n "E3\|E4" docs/ERRATA.md` | E3/E4 已更新 | 部分完成（`14_package.py` 剥离/改写链接属代码批） |
 | X-28 | P1 | 未做：确定性 zip、95 --check、13_qa --work | — | — | — | 未改 | 未整改（代码批 C2） |
-| X-29 | P1 | 未做：C §5.1/§6 结构性修复落地 | — | — | — | 依赖 C 线数据/重跑；RELEASE-v1.3.0-C 已有四级门表 | 未整改（需 C 线，阻塞/排期） |
-| X-30 | P1 | 部分核对：RELEASE-v1.3.0-C“已知边界”已写 ep090 训练于清理前 pairs、生成用清理后 chosen | 未改（核对） | — | `grep -n "已知边界" docs/RELEASE-v1.3.0-C.md` | 条目存在 | 部分完成（出厂 README 与 20 字视觉复核未做） |
+| X-29 | P1 | RELEASE-v1.3.0-C 增「本版未执行项」：P0-A/P0-C、门 3/4、300 字审计、real_rejected 未建；明确待 C 线落地或 owner 登记放弃 | `docs/RELEASE-v1.3.0-C.md` | b8e8582 | `grep -n "本版未执行项" docs/RELEASE-v1.3.0-C.md` | 节存在，列出 6 项未执行 + 处置 | 部分完成（执行仍待 C 线/owner，非文档可闭环） |
+| X-30 | P1 | README-C 增 §5.1「v1.3→v1.4 訓練/生成邊界」：ep090 训练于清理前 pairs、20 坏格、fallback_reason 未落盘、质量门未签 | `README-C.md`；`docs/RELEASE-v1.3.0-C.md` | b8e8582 | `grep -n "5.1 v1.3→v1.4" README-C.md` | 节存在 | 部分完成（20 字视觉复核/修复脚本日志/产物 fallback_reason 未做） |
 | X-31 | P1 | 部分核对：DATA-C §6 已有 83 --write、README-C 重建节已列 83；83 代码级 C 缺失/先检后写/zip 钉死未做 | 未改（核对） | — | `grep -n "83_verify_ab_c" docs/DATA-C.md README-C.md` | 两处均存在 | 部分完成（83 代码改动属代码批） |
 | X-32 | P1 | 未做：并发硬约束写入脚本 | — | — | — | 未改 | 未整改（代码批 C4） |
 | X-33 | P1 | 未做：生成脚本临时文件+原子替换/断言行数 | — | — | — | 未改 | 未整改（代码批 C3/C4） |
@@ -151,10 +151,9 @@ Real (scanned) glyphs ... Ming-dynasty manuscript
 | X-11 | 部分完成 | 业主未选修复方案；代码/重建未做 | 业主决策后代码批 | 否 |
 | X-12 | 部分完成 | 需统一生成驱动/重跑全链，属重建 | 代码批 C3，需授权 | 否 |
 | X-13 | 部分完成 | `work-c/real_rejected.jsonl` 属业务数据 | C 线会话 | 否 |
-| X-17/X-18/X-19/X-24/X-27/X-30/X-31 | 部分完成 | 剩余部分为代码或 B/C 既有未提交文档 | 代码批 / 业主先处理脏树 | 否 |
+| X-17/X-18/X-19/X-24/X-27/X-29/X-30/X-31 | 部分完成 | 剩余部分为代码、C 线执行或 B/C 既有未提交文档 | 代码批 / 业主先处理脏树 | 否 |
 | E-P1-02 | 部分完成 | 存量 20 个 tag 需业主判定 | 业主 | 否 |
 | X-21/X-26/X-28/X-32..X-36 | 未整改 | 必须改业务代码/生成链；未获代码批批准 | 待批准 | 否 |
-| X-29 | 未整改 | 依赖 C 线数据/重跑与 owner 决策 | C 线排期 | 否 |
 | M-P3-dirty | 未整改 | 开工前既存 8+8 文件，来源非本会话 | 业主裁决 | 否 |
 
 ## 5. 残留风险与说明
@@ -172,6 +171,10 @@ Real (scanned) glyphs ... Ming-dynasty manuscript
 - **范围外发现**（未修）：`docs/DATA-C.md` §5.1.1 “v1.4.0 C-Q10 damaged 40 / gate false”是旧口径；
   `docs/EXPERIMENTS-C.md`、`docs/RELEASE-v1.2.5-B.md` 的既有未提交改动未核对；`DATA-B`/`DATA-C` 的
   P1 台账项依赖这些文件先由 owner 处理。
+- **链接检查残留**：`check_links.py --root guangeti` 报 42 处 missing-target，全部位于
+  `release*/README.md`（发布快照，相对链接在包内失效，按 ERRATA E3 不重打包修复）与 `work-c/*_backup/`
+  等未跟踪备份目录；仓库根与 `docs/` 的有效文档无新断链。链接修复随下一版 `14_package.py`（代码批）。
+- **check_links/check_drift 复核**：`check_drift.py --projects guangeti` 报漂移 0 项（2026-11-30）。
 
 ## 6. 审计方复验
 
