@@ -10,8 +10,8 @@
 | 项 | 数量 | 说明 |
 |---|---|---|
 | 派发单问题总数 | 35 | P0 4 + P1 23 + P2 7 + P3 1；另 E-P1-03 已消项 |
-| 已闭环 | 20 | P2 7 项 + P1 12 项（X-15/16/17/18/20/23/25/26/27/28/34/35）+ P0 1 项（X-14） |
-| 部分完成 | 14 | P0 3 项（X-11/X-12/X-13）+ P1 11 项；卡点/重建/C 线见第 2、4 节 |
+| 已闭环 | 21 | P2 7 项 + P1 13 项（X-15/16/17/18/20/23/25/26/27/28/33/34/35）+ P0 1 项（X-14） |
+| 部分完成 | 13 | P0 3 项（X-11/X-12/X-13）+ P1 10 项；卡点/重建/C 线见第 2、4 节 |
 | 未整改 | 1 | P3 1 项（M-P3-dirty） |
 | 申请豁免 | 0 | 无；P3 脏树需业主裁决 |
 
@@ -32,7 +32,7 @@ e09e75b docs(release): 补发布签核步骤与包内快照勘误
 | 问题ID | 等级 | 整改动作（改了什么） | 修改文件 | commit | 复现/验证命令 | 实际结果 | 自查结论 |
 |---|---|---|---|---|---|---|---|
 | X-11 | P0 | 代码修复根因（fontbuild 归一点）并加 13_qa 归一化 Real⊆Regular 断言；历史制品未重建 | `scripts/fontbuild.py`；`scripts/13_qa.py`；`docs/ERRATA.md` | 359d1ea | `python3 scripts/13_qa.py --font build/GuanGeKai-Regular.ttf --real build/GuanGeKai-Real.ttf --work work --outdir /tmp/qa` | `real-subset outline match 2261/2261 -> OK`；两历史 TTF 仍有点差 | 部分完成（代码+断言已落地；未重建/未发版，下次发版重算哈希） |
-| X-12 | P0 | 写清 release-a reproduce 只覆盖真字→合字→标点→QA，不含 10_generate；混合参数不可逐字复现 | `docs/DATA.md`；`AGENTS.md` | 47fd900 | `grep -n "5.2 发布口径复现边界" docs/DATA.md` | 边界节与 AGENTS 注记存在 | 部分完成（统一生成驱动/重建属代码批，阻塞） |
+| X-12 | P0 | 文档写复现边界；新增 `109_generate_release.py` 单一混合生成驱动（release-a 读工作点、ckpt sha 校验、dry-run/confirm、synthetic 行数核对） | `docs/DATA.md`；`AGENTS.md`；`scripts/109_generate_release.py` | 47fd900; 73b996b | `python3 scripts/109_generate_release.py`（dry-run）；`--confirm --limit 1 --out /tmp/gen1.jsonl` | dry-run 打印 argv；limit=1 实跑 1 行；未重跑全量 | 部分完成（驱动已落地；全量重生成+更新 release-a/DATA/哈希属重建，阻塞） |
 | X-13 | P0 | AGENTS 增 P0-4 冻结门两张表口径、合格真迹优先原则、`real_rejected.jsonl` 阻塞登记 | `AGENTS.md` | 47fd900 | `grep -n "P0-4 冻结门口径" AGENTS.md` | 条目存在；RELEASE-v1.3.0-C 原有四级门表不变 | 部分完成（`work-c/real_rejected.jsonl` 属业务数据，未重建，阻塞） |
 | X-14 | P0 | 复核 release-c.json 与 C 发布说明已更新到 v1.4.0 口径 | 未改（核对） | — | `python3 -c "import json;d=json.load(open('data/release-c.json'));print(d['version'],d['unseen_dice'],d['clean_chamfer'],d['fallback_share_of_basic'])"` | `1.4.0 0.469 6.62 0.0905`；RELEASE-v1.3.0-C 已写旧值不可复现与双口径 | 已闭环 |
 | E-P1-02 | P1 | AGENTS 发布流程加第 8 步：门禁通过→业主签字→才打 tag；tag 命名与存量 20 tag 待业主判定 | `AGENTS.md` | e09e75b | `grep -n "签核" AGENTS.md` | 步骤 8 存在 | 部分完成（存量 tag 签字/豁免需业主一次性裁决，非文档可闭环） |
@@ -54,10 +54,10 @@ e09e75b docs(release): 补发布签核步骤与包内快照勘误
 | X-30 | P1 | README-C 增 §5.1「v1.3→v1.4 訓練/生成邊界」：ep090 训练于清理前 pairs、20 坏格、fallback_reason 未落盘、质量门未签 | `README-C.md`；`docs/RELEASE-v1.3.0-C.md` | b8e8582 | `grep -n "5.1 v1.3→v1.4" README-C.md` | 节存在 | 部分完成（20 字视觉复核/修复脚本日志/产物 fallback_reason 未做） |
 | X-31 | P1 | 部分核对：DATA-C §6 已有 83 --write、README-C 重建节已列 83；83 代码级 C 缺失/先检后写/zip 钉死未做 | 未改（核对） | — | `grep -n "83_verify_ab_c" docs/DATA-C.md README-C.md` | 两处均存在 | 部分完成（83 代码改动属代码批） |
 | X-32 | P1 | 12 个多进程入口补线程 env 与 `--workers choices 1..8` | `scripts/05/10/52/60/77/90/91/91b/92/93/99r/99s` | c1db218 | `python3 -m py_compile scripts/05_select.py scripts/10_generate.py ...` | py_compile OK；env 在第三方 import 前 setdefault | 部分完成（`scripts/51_segment_b.py` 为开工前脏文件，未触碰；其 worker 已有 cv2.setNumThreads） |
-| X-33 | P1 | 新增 atomic_jsonl 助手；10/60/77 生成改临时文件+行数断言+os.replace | `scripts/atomic_jsonl.py`；`scripts/10/60/77_generate*.py` | c10a65f | helper 单测：成功写 2 行；expect=3 时 SystemExit 且旧文件保留、.tmp 清理 | 通过；生成脚本 py_compile OK | 部分完成（`36/78_fill_fallback*` 仍直写；ckpt/输入前置校验未加） |
+| X-33 | P1 | atomic_jsonl（含 sort_key）；10/60/77 原子写+行数断言+开输出前 ckpt 校验；36/61/78 原子追加+增长断言 | `scripts/atomic_jsonl.py`；`scripts/10/36/60/61/77/78_*` | c10a65f; 81b0a91; 73b996b | helper 单测；`10/60/77 --ckpt /tmp/does_not_exist.pt` 三脚本均 exit 2；`109 --confirm --limit 1` 成功 | 通过 | 已闭环 |
 | X-34 | P1 | 复核：14_package 已有 `__main__`、`--out`、统计由字体/provenance 实测、`_fix_charset_records` 在 main 内调用 | 未改（核对） | — | `grep -n "__main__\|args.out\|_fix_charset_records" scripts/14_package.py` | 三项均在；未发现旧问题 | 已闭环（复核为已修复/假阳性） |
 | X-35 | P1 | 复核：scripts 无 Songti/PingFang/STHeiti/Hiragino/系统字体路径；C 面板脚本用 SourceHanSans（OFL） | 未改（核对） | — | `grep -rnE "Songti\|PingFang\|STHeiti\|Hiragino\|/System/Library/Fonts" scripts/*.py` | 仅一处注释提到“不再使用 macOS 字体”，无实际路径 | 已闭环（复核为已修复/假阳性） |
-| X-36 | P1 | 21_train_gan 三个 checkpoint 写入 `meta`（argv/data/split/script sha、git head、device、时间） | `scripts/21_train_gan.py` | c10a65f | `python3 scripts/21_train_gan.py --data work/pairs_single.npz --out /tmp/meta_test.pt --ckpt-dir /tmp/meta_ckpt --epochs 1 --batch 1 --limit 1 --sample /tmp/meta_sample.png` | exit 0；读回 keys 含 meta，data sha/ git head 正确 | 部分完成（长日志入 work/logs、生成前排序、--ckpt 生效、fallback 参数化未做） |
+| X-36 | P1 | checkpoint `meta`、`--log`、`--fallback-json`、生成输出按 `char` 排序；`--ckpt` 已生效（复核） | `scripts/21_train_gan.py`；`scripts/atomic_jsonl.py`；`scripts/10/60/77` | c10a65f; 81b0a91; 73b996b | 1-step 训练带 `--log`：日志/meta 读回；sort 单测 [丙,乙,甲]→按码位排序 | 通过 | 部分完成（长日志仍需显式 `--log`，未自动落 `work/logs/`） |
 | M-P1-1 | P2 | 新建 HANDOVER.md（五段/必填字段/残留说明） | `HANDOVER.md` | 278a078 | `python3 ../yiAgent/scripts/check_handover.py --projects guangeti` | 不合格 0 | 已闭环 |
 | M-P1-2 | P2 | 新建 CHANGELOG.md（最近版本条目 + 未发布 W1 条目） | `CHANGELOG.md` | 278a078 | `test -f CHANGELOG.md` | 存在 | 已闭环 |
 | M-P1-3 | P2 | 新建 CONTRACTS.md（三线字体交付契约/不变量/失败模式） | `CONTRACTS.md` | 278a078 | `test -f CONTRACTS.md` | 存在 | 已闭环 |
@@ -149,9 +149,9 @@ Real (scanned) glyphs ... Ming-dynasty manuscript
 | 问题ID | 状态 | 卡点 | 计划完成 | 申请豁免？ |
 |---|---|---|---|---|
 | X-11 | 部分完成 | 业主未选修复方案；代码/重建未做 | 业主决策后代码批 | 否 |
-| X-12 | 部分完成 | 需统一生成驱动/重跑全链，属重建 | 代码批 C3，需授权 | 否 |
+| X-12 | 部分完成 | 驱动已落地；全量重生成/更新 release-a/哈希属重建 | 需业主批准重建 | 否 |
 | X-13 | 部分完成 | `work-c/real_rejected.jsonl` 属业务数据 | C 线会话 | 否 |
-| X-19/X-21/X-22/X-24/X-29/X-30/X-31/X-32/X-33/X-36 | 部分完成 | 剩余为 B/C 脏文档、C 线执行、owner 裁决、原始 guard 原因码/排序 | 业主先处理脏树 / C 线 / 后续代码批 | 否 |
+| X-19/X-21/X-22/X-24/X-29/X-30/X-31/X-32/X-36 | 部分完成 | 剩余为 B/C 脏文档、C 线执行、owner 裁决、原始 guard 原因码、训练日志默认路径 | 业主先处理脏树 / C 线 / 后续代码批 | 否 |
 | E-P1-02 | 部分完成 | 存量 20 个 tag 需业主判定 | 业主 | 否 |
 | X-21 | 部分完成 | 历史 guard 原因码/混合生成固化为脚本未做 | 另立小任务 | 否 |
 | M-P3-dirty | 未整改 | 开工前既存 8+8 文件，来源非本会话 | 业主裁决 | 否 |
