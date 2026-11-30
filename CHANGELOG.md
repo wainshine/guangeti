@@ -1,0 +1,85 @@
+# 变更日志（CHANGELOG）
+
+> 归属：主会话｜格式：Keep a Changelog 1.1.0｜版本语义：SemVer
+> 关联：[README](README.md)、[project.md](project.md)、[AGENTS.md](AGENTS.md)、[DECISIONS.md](DECISIONS.md)
+> 版本唯一源：`VERSION`（A 线）、`VERSION.B`、`VERSION.C`；本文件不定义当前版本。
+
+## 条目格式
+
+- 每条一行：`- 新增/变更/修复/移除/废弃/安全 <对象>（问题ID；影响：<范围>；验证：<命令>）`
+- 只记用户或下游可感知的变化；实现细节记入实验记录，不在此重复。
+- 已发布版本条目不改写；发现写错时在“未发布”新增修正条目。
+
+## [未发布]
+
+### 新增
+
+- 新增 `HANDOVER.md`、`CHANGELOG.md`、`CONTRACTS.md`、`DECISIONS.md`、`project.md`、`docs/README.md` 与三线 `VERSION*`（W1 派发单 M-P1-1/2/3、M-P2-1/2/5/6；影响：仓库入口与审计；验证：`check_handover.py`、`audit_projects.py`）
+- 新增 `audit/r01/AUDIT-RECEIPT.md`，逐条登记 W1 派发单问题状态（W1 派发单；影响：审计回执；验证：回执内命令）
+
+### 变更
+
+- `AGENTS.md` 补 C 线冻结门原则与“统计口径三查”，并明确 v1.4.0 仅为候选（W1 X-13/X-14；影响：交接规则；验证：97 术语检查）
+- `docs/DATA.md` 补 A 线全版本 zip 校验和表与 P0-1 复现边界（W1 X-12/X-19；影响：发布台账；验证：`shasum -a 256`）
+- 文档地图登记现有 docs 状态，区分现行/历史/废弃（W1 M-P2-2；影响：文档检索；验证：`docs/README.md` 自检）
+
+### 修复
+
+- 修正 `docs/ERRATA.md` E8：仓库与当前发布包内 `OFL.txt` 已改为 `Ming manuscript`，旧包按发布快照保留（W1 X-18；影响：许可来源描述；验证：`unzip -p *.zip OFL.txt`）
+- 修正 `docs/ERRATA.md` 增补 Real/Regular 真字点结构差异记录，待所有者选定修复方案（W1 X-11；影响：发布承诺；验证：见条目证据）
+- 修正 `docs/RELEASE-v1.7.2.md` 的孔洞与复现边界注记（W1 X-16；影响：历史发布说明阅读；验证：97 术语检查）
+
+## [v1.7.3] - 2026-11-15
+
+### 新增
+
+- A 线纳入 586 个 `real_single` 真迹，真迹总数 1,675→**2,261**（W1 派发单；影响：Real/Regular 构建；验证：`release/provenance.json` real 计数）
+
+### 变更
+
+- A 线发布检查点定为 `m2wt_ep090` + 补位 `m2_ep080`，阈值 −0.05/−0.45（影响：合成字构成；验证：`data/release-a.json`）
+
+## [v1.7.2] - 2026-10-30
+
+### 变更
+
+- 字集口径定稿：20,992 + 42 = `cmap` 21,034；撤出 `U+201C/U+201D`（影响：全部发布字体；验证：`13_qa.py`）
+
+### 修复
+
+- 孔洞抽样口径更正为 n=200 的 1.4%（旧 0.7% 不可复现，见 ERRATA E11）
+
+## [B v1.2.5] - 2026-11-15
+
+### 变更
+
+- 删除建真迹时的 `--hole-repair`（不再按文楷补孔，写本不封口是风格）；中缝压缩重采样 72 字（影响：B Regular/Real；验证：`work-b/diff_v124_v125.json` changed 420）
+
+### 修复
+
+- 修 4 个标签污染导致的错字（茈/竅/簦/唏）；剩余 5 个已知错字在发布说明披露（影响：B 发布质量；验证：`docs/RELEASE-v1.2.5-B.md`）
+
+## [C v1.4.0] - 2026-11-15
+
+### 变更
+
+- 清理 11 个已确认坏字，真迹 5,257→**5,250**；用 ep090 重新生成；C-Q10 初测 139 个 regression 全部回退 v1.3.0（影响：C 候选；验证：`work-c/qa/version-diff/C-Q10-REPORT.md`）
+
+### 说明
+
+- 本版为候选/技术预览：GAN 指标不优于 v1.3.0，完整质量门未签；不宣称质量提升（见 [DECISIONS D-005](DECISIONS.md#d-005)）
+
+## [C v1.3.0] - 2026-11-02
+
+### 变更
+
+- C 线清理 20 个全坏格，真迹 5,302→5,257；ep090 发布；发布 QA 通过、冻结四级门未过（影响：C 稳定版；验证：`docs/RELEASE-v1.3.0-C.md`）
+
+## 约定与指针
+
+| 主题 | 位置 |
+|---|---|
+| 版本号规则 | 治理仓 `docs/03-版本与发布.md` |
+| 发版流程与签字 | [AGENTS.md](AGENTS.md)「发布流程」 |
+| 关键取舍 | [DECISIONS.md](DECISIONS.md) |
+| 规格变化 | [project.md](project.md)「变更记录」 |
