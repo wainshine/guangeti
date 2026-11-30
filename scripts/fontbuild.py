@@ -133,7 +133,11 @@ def build_font(glyphs: dict[str, list], out_path: Path, family: str = "GuanGe Ka
         xmax = ymax = -10 ** 9
         for c, flip in _orient(contours):
             rec = RecordingPen()
-            rec.moveTo(c["start"])
+            # Normalise the start point to a tuple: the cache path stores points as
+            # lists while the in-memory path uses tuples.  fontTools' reversedContour()
+            # compares points with !=, and [x,y] != (x,y), so without this a cached
+            # build gets one extra implicit closing point per contour (P0-2 / ERRATA E12).
+            rec.moveTo(tuple(c["start"]))
             segs = c["segs"]
             if drop_duplicate_last_point and segs:
                 # a cache round-trip can keep "close" as a trailing lineTo back to

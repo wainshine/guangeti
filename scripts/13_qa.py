@@ -1,4 +1,9 @@
-"""Quality checks + contact sheets for a built font."""
+"""Quality checks + contact sheets for a built font (A line).
+
+B/C lines use their own QA scripts (`63_qa_b.py` / `80_qa_c.py`); this script assumes
+A-line inputs (`work/real_contours.jsonl`) and can be pointed at another work dir with
+`--work` (P1-14: the old hidden default made B/C runs silently check A).
+"""
 from __future__ import annotations
 
 import argparse
@@ -6,6 +11,7 @@ import json
 from pathlib import Path
 
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
@@ -13,12 +19,50 @@ ROOT = Path(__file__).resolve().parents[1]
 BLOCK = (0x4E00, 0x9FFF)
 
 
+def _norm_outline(font: TTFont, cp: int):
+    """Outline signature with the cached/retraced closing-point drift normalised away.
+
+    `07 --reuse-contours` may append a trailing lineTo back to the contour start
+    (ERRATA E12).  Dropping that one segment lets this guard compare Real vs Regular
+    while still failing on any real outline difference (missing/extra strokes).
+    """
+    gs = font.getGlyphSet()
+    name = font.getBestCmap()[cp]
+    pen = RecordingPen()
+    gs[name].draw(pen)
+    contours = []
+    cur = None
+    for op, args in pen.value:
+        if op == "moveTo":
+            cur = [("M", tuple(round(v, 3) for v in args[0]))]
+            contours.append(cur)
+        elif op in ("lineTo", "curveTo", "qCurveTo"):
+            cur.append((op, tuple(tuple(round(v, 3) for v in pt) if isinstance(pt, tuple) else pt
+                                  for pt in args)))
+        elif op == "closePath":
+            cur.append(("Z", ()))
+    out = []
+    for c in contours:
+        start = c[0][1]
+        core = list(c[:-1]) if c and c[-1][0] == "Z" else list(c)
+        if core and core[-1][0] == "lineTo":
+            end = core[-1][1][-1]
+            if all(abs(end[i] - start[i]) < 1e-3 for i in range(2)):
+                core = core[:-1]
+        out.append(tuple(core))
+    return tuple(out)
+
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--font", default=str(ROOT / "build" / "GuanGeKai-Regular.ttf"))
     ap.add_argument("--outdir", default=str(ROOT / "work" / "qa"))
     ap.add_argument("--real", default=str(ROOT / "build" / "GuanGeKai-Real.ttf"))
+    ap.add_argument("--work", default=str(ROOT / "work"),
+                    help="A-line work dir holding real_contours.jsonl/chosen.jsonl")
     args = ap.parse_args()
+    wd = Path(args.work)
     out = Path(args.outdir)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -64,13 +108,29 @@ def main():
         n_real = rf["maxp"].numGlyphs - 1
         cm_real = len(rf.getBestCmap())
         try:
-            _exp = sum(1 for _ in open(ROOT / "work" / "real_contours.jsonl"))
+            _exp = sum(1 for _ in open(wd / "real_contours.jsonl"))
         except Exception:
-            _exp = sum(1 for _ in open(ROOT / "work" / "chosen.jsonl"))
+            _exp = sum(1 for _ in open(wd / "chosen.jsonl"))
         status = "OK" if n_real == _exp and cm_real == _exp else "BROKEN"
         print(f"real-subset glyphs {n_real} cmap {cm_real} -> {status}")
         if status != "OK":
             raise SystemExit(f"ABORT: GuanGeKai-Real.ttf expected {_exp}/{_exp}, got {n_real}/{cm_real}")
+
+        # Real ⊆ Regular outline guard (P0-2 / ERRATA E12).  Compare normalised outlines
+        # so the known cached-vs-retraced closing point does not false-fail, while any
+        # missing/extra glyph or changed stroke still aborts.
+        bad = []
+        regular_cmap = f.getBestCmap()
+        real_cmap = rf.getBestCmap()
+        for cp in real_cmap:
+            if cp not in regular_cmap:
+                bad.append((chr(cp), "missing-in-Regular"))
+            elif _norm_outline(f, cp) != _norm_outline(rf, cp):
+                bad.append((chr(cp), "outline-diff"))
+        if bad:
+            sample = ", ".join(f"{c}:{why}" for c, why in bad[:8])
+            raise SystemExit(f"ABORT: Real⊆Regular outline mismatch {len(bad)}/{cm_real}: {sample}")
+        print(f"real-subset outline match {cm_real}/{cm_real} -> OK (normalised closing point)")
     else:
         raise SystemExit(f"ABORT: {real_path} missing — run 07_build_real.py first")
     # hard gates (audit P1-3): these used to be printed and ignored

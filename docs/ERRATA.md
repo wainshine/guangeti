@@ -186,10 +186,14 @@ sha256(generated_simplified)    9511eed31da56d31…
 **影响**：视觉不可见（≤5 px、IoU >0.996），但破坏“同字真字轮廓一致”的发布承诺；
 `13_qa` 只比较 glyph/cmap 数量，`83_verify_ab_c.py` 只比哈希与计数，现有发布闸发现不了。
 
-**当前状态（待所有者决策，W1 X-11）**：未修复、未重建、未重发。三个候选方案见
-`audit/r01/AUDIT-RECEIPT.md` 的 X-11 行；在方案选定前：
-- 发布流程按“Real 走重描摹、Regular 用缓存”执行，并在 `data/release-a.json` 记录两条路径指纹；
-- 不得新增“Real 与 Regular 逐点全等”的严格断言（当前制品会失败）；
-- 该差异不进入质量指标解释。
+**当前状态（2026-11-30，W1 X-11）**：已做最小代码修复，**未重建、未重发**：
+
+- `scripts/fontbuild.py` 把 `rec.moveTo(c["start"])` 改为 `tuple(c["start"])`，缓存路径不再多插闭合点；
+- `scripts/13_qa.py` 新增 Real⊆Regular **归一化轮廓断言**：每字比较前丢弃“尾部回到起点的 lineTo”，
+  当前两个发布制品 2,261/2,261 通过；缺字或真实轮廓变化仍会 ABORT；
+- 两个已发布 TTF 未重建，因此点结构差异仍存在于历史制品中；现行发布流程仍按“Real 走重描摹、
+  Regular 用缓存”执行（两条路径的哈希见 `data/release-a.json`）；
+- 下次正式发版时用修复后的代码重建，并重算 Real/Regular 哈希、写回 `release-a.json` 与 DATA；
+- 本次未重跑 `07`/`11`/`14`，所以 `build/`、`release/`、zip 哈希均未变。
 
 **关联**：P0-2；B 线同类现象已在 `docs/DATA-B.md` 登记（B 发布链以缓存路径为准）。
