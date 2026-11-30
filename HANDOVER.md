@@ -32,8 +32,9 @@ M docs/RELEASE-v1.2.5-B.md  scripts/51_segment_b.py  scripts/54_label_b.py  scri
 
 **最近完成的事**（按时间倒序）：
 
-1. W1 文档整改已提交：`278a078` 治理入口/版本源、`47fd900` 口径/勘误、`e09e75b` 发布签核/包快照、`bd53c4b`+`88e2798` 回执与统计修正、`b8e8582` C 线边界/项目现状、B6 回执补证（本提交）。
-2. 写 `audit/r01/AUDIT-RECEIPT.md`：35 项中已闭环 13、部分完成 13、未整改 9（P2 7 全闭环；P0 1 闭环/3 部分；P1 5 闭环/10 部分/8 未整改；P3 1 未整改）。
+1. W1 文档+代码整改已提交：`278a078` 治理入口、`47fd900` 口径/勘误、`e09e75b` 发布签核、`bd53c4b`+`88e2798` 回执、`b8e8582` C 线边界、`359d1ea` P0-2 代码修复、`ac53146` 门禁/扫描扩展。
+2. P0-2 根因已修（fontbuild 归一 tuple）+ 13_qa 归一化 Real⊆Regular 断言（2,261/2,261 通过）；两历史 TTF 未重建。
+3. `31 --check-release`、97 扩展扫描（OFL/LICENSE/REPORTS）、14_package 包内注记、13_qa `--work`、确定性 zip 流程均已落地。
 3. 只读复核 A/B/C 数据口径、M2-B 训练对象与 evaluator/test 污染，形成 `EVAL-CONTRACT`/D1/D2 计划草案（未写仓）。
 
 ## 2. 待办
@@ -45,7 +46,7 @@ M docs/RELEASE-v1.2.5-B.md  scripts/51_segment_b.py  scripts/54_label_b.py  scri
 | P0 | X-13 C 冻结门 | AGENTS 补 §5.1 原则/统计口径三查；`real_rejected.jsonl` 重建 | 文档条目 + 数据文件 | 数据文件属业务数据，阻塞 |
 | P0 | X-14 C 发布旧数字 | 复核 `release-c.json` 与 RELEASE 文档；登记已消项证据 | 回执“已消项”行 | 无 |
 | P1 | W1 文档批次 | 已完成 B1→B3 提交；B4 回执为本提交 | `audit_projects` 问题 2（P2 tests/P3 dirty）；`97` OK；`83` INTACT | 无 |
-| P1 | 代码批（X-11/X-12/X-17/X-18/X-21/X-26/X-28/X-32..X-36） | 先报代码批计划给业主确认；未批准不写业务代码 | 计划+验收 | 业主确认 |
+| P1 | 代码批剩余（X-12/X-21/X-32/X-33/X-36） | X-11/17/18/26/27/28/34/35 已处理；剩余需重跑/生成链/并发/可复现改造 | 代码批 + 验收 | 业主确认 |
 | P1 | 评估契约/评测器 v2/D1/D2 | 本轮不改代码；另立计划，等所有者确认边界 | 计划文档 | 所有者确认 |
 | P2 | 历史文档数字清理 | DATA/DATA-B/C、RELEASE 历史说明按 ERRATA 只追加 | 97 术语检查 | B/C 既有脏文件先由 owner 提交 |
 | P3 | 工作区残留 | 由所有者决定既有 8+8 文件的提交/丢弃 | `git status` 干净或有书面说明 | 所有者 |
@@ -67,7 +68,7 @@ M docs/RELEASE-v1.2.5-B.md  scripts/51_segment_b.py  scripts/54_label_b.py  scri
 
 | 症状 | 触发条件 | 原因 | 规避/解决 | 状态 |
 |---|---|---|---|---|
-| 按 AGENTS 发布流程重跑 `07 --reuse-contours` 得到的 Real 与发布版哈希不同 | 使用缓存路径 | `fontbuild.py` 未把缓存点归一为 tuple，多一个隐式闭合点 | 发布 Real 走重描摹路径；缓存路径差 1 点/轮廓，视觉不可见 | 未修（X-11） |
+| 按 AGENTS 发布流程重跑 `07 --reuse-contours` 得到的 Real 与发布版哈希不同 | 使用缓存路径 | `fontbuild.py` 未把缓存点归一为 tuple，多一个隐式闭合点 | 根因已修（tuple）+ 13_qa 归一化断言；历史制品未重建，下次发版重算哈希 | 已修代码/未重建（X-11） |
 | `data/release-a.json` 的 reproduce 行不能重建合成字 | 按该行执行 | 只覆盖 07→11→标点→QA，未含 `10_generate`；19,317 字来自混合参数 | 文档写明边界；统一生成驱动属代码批 | 未修（X-12） |
 | 孔洞数被当质量指标 | 比较版本/抽样 | 写本开口与二值化分辨率影响大 | 只作诊断，见 ERRATA E11 | 已修（文档） |
 | 干净集被用于选 checkpoint/阈值 | 历史实验 | clean617/clean629 被反复用于选择 | 在评估契约中降级为 dev/regression；新 test 另行冻结 | 未修（评估批） |
