@@ -53,7 +53,15 @@ def main():
     # the packaged README sits next to the images, so strip the docs/images/ prefix
     rp = out / "README.md"
     if rp.exists():
-        rp.write_text(rp.read_text(encoding="utf-8").replace("docs/images/", ""), encoding="utf-8")
+        text = rp.read_text(encoding="utf-8")
+        text = text.replace("docs/images/", "")
+        # P1-13: package README is a snapshot; links to repo docs/ do not resolve
+        # inside the zip, so say so once at the top instead of shipping 404 links.
+        note = (
+            "> **本包為發布快照**：只含字型、許可、統計與來源檔；"
+            "文中 `docs/` 連結請回倉庫查看，包內不含文檔目錄。\n\n"
+        )
+        rp.write_text(note + text, encoding="utf-8")
 
     _rc = ROOT / "work" / "real_contours.jsonl"
     real_chars = ({json.loads(l)["char"] for l in open(_rc)} if _rc.exists()

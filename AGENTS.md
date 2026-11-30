@@ -159,19 +159,20 @@ M0 墨量校准（0.5h）→ M1 目标图去模糊（1h）→ M2 5 层 hinge 判
 ```bash
 python3 scripts/07_build_real.py                     # 1. 真字子集（从 work/masks 重新描摹；发布路径）
 # 注：--reuse-contours 走 work/real_contours.jsonl 缓存，产出 5733ca42…，**不是发布字体**；
-#     发布 Real 为 retrace 路径的 bf278ab1…；两者可见字形一致，但点结构差 +1 点/轮廓，
-#     已登记在 ERRATA E12（P0-2），修复方案待所有者决策；不得写成“逐点全等”。
+#     发布 Real 为 retrace 路径的 bf278ab1…；缓存/重描摹点结构差 1 点/轮廓已记 ERRATA E12；
+#     根因已修（fontbuild.py 归一 tuple），13_qa 有归一化 Real⊆Regular 断言；历史制品未重建，
+#     下次发版重算 Real/Regular 哈希并更新 release-a.json/DATA；不得写“逐点全等”。
 # 发布口径的合成字不在这条命令里重生成：data/release-a.json 的 reproduce 不含 10_generate，
 # 19,317 个合成字来自混合 res/simplify/hardtail 组合，完整复现属未完成代码批（P0-1）。
 python3 scripts/11_build_full.py            # 2. 完整字体
 python3 scripts/13_extend_punct.py --line A --inplace   # 2.5 补 42 个标点/数字/空格（必须在 11 之后、14 之前）
-python3 scripts/13_qa.py --font build/GuanGeKai-Regular.ttf   # 3. 质检（应打印 real-subset ... OK）
+python3 scripts/13_qa.py --font build/GuanGeKai-Regular.ttf   # 3. 质检（应打印 real-subset ... OK 与 outline match）
 python3 scripts/71_holes.py --font build/GuanGeKai-Regular.ttf --n 300 --json work/holes_a.json  # 3.4 孔洞诊断（只记录，永不阻断）
 python3 scripts/23_compare_all.py --n 40                              # 3.5 重出对比面板（默认用 617 干净字）
 rm -rf release && python3 scripts/14_package.py               # 4. 重新打包（会复制根 README）
-python3 scripts/95_compare_lines.py                    # 4.5 三线对照图（A/B/C 同一文字并排，出 docs/images/lines-compare.png）
+python3 scripts/95_compare_lines.py --check                    # 4.5 三线对照图 + 校验和硬核对（--check 不一致即失败）
 python3 scripts/98_style_sheet.py --line A             # 4.6 来源分层图（真迹/GAN/回退 分开看，出 docs/images/style-A.png）
-cd release && zip -q -r ../GuanGeKai-vX.Y.Z.zip . && cd ..    # 5. 出 zip
+cd release && find . -type f | LC_ALL=C sort | zip -X -q ../GuanGeKai-vX.Y.Z.zip -@ && cd ..    # 5. 确定性 zip（-X 去时间戳，显式排序）
 shasum -a 256 build/*.ttf GuanGeKai-vX.Y.Z.zip                # 6. 同步校验和到 DATA.md / PROJECT_STATE.md
 python3 scripts/97_check_terms.py                            # 7. 术语检查（必须 TERMS OK；标准见 docs/GLOSSARY.md）
 # 8. 签核：门禁全过 → 所有者签字（signed_by / 日期 / commit）→ 才允许打 tag/发布

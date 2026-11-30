@@ -48,10 +48,10 @@ FULL_WHITELIST = {
     "docs/ERRATA.md",                # errata records the wrong wording
     "scripts/30_gate_rules.py",      # gate-rule ids live here by design
 }
-# History: published release notes and audit reports are not rewritten.
+# History: published release notes, audit reports and dated work reports are not rewritten.
 PREFIX_WHITELIST = ("docs/RELEASE-", "docs/releases/", "docs/AUDIT-")
-# Legacy binaries / packaged snapshots: reported separately, never fatal.
-LEGACY_PREFIX = ("build/", "release/", "release-b/", "release-c/")
+# Legacy binaries / packaged snapshots / dated reports: reported separately, never fatal.
+LEGACY_PREFIX = ("build/", "release/", "release-b/", "release-c/", "docs/REPORTS/")
 
 OPT_OUT = "<!-- term-ok -->"
 
@@ -138,12 +138,21 @@ def main() -> None:
     targets: list[Path] = []
     targets += sorted(ROOT.glob("*.md"))
     targets += sorted((ROOT / "docs").glob("*.md"))
+    targets += sorted((ROOT / "docs" / "REPORTS").glob("*.md"))
     targets += sorted((ROOT / "scripts").glob("*.py"))
+    # licence/source descriptions are shipped with the font and must be scanned too
+    for name in ("OFL.txt", "LICENSE"):
+        p = ROOT / name
+        if p.is_file():
+            targets.append(p)
     index_html = ROOT / "docs" / "index.html"
     if index_html.exists():          # project page: prose, not history
         targets.append(index_html)
     for d in ("release", "release-b", "release-c"):
         targets += sorted((ROOT / d).glob("README.md"))
+        ofl = ROOT / d / "OFL.txt"
+        if ofl.is_file():
+            targets.append(ofl)
 
     for p in dict.fromkeys(targets):
         rel = str(p.relative_to(ROOT))

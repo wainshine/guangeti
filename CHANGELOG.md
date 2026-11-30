@@ -20,14 +20,17 @@
 ### 变更
 
 - `AGENTS.md` 补 C 线冻结门原则与“统计口径三查”，并明确 v1.4.0 仅为候选（W1 X-13/X-14；影响：交接规则；验证：97 术语检查）
+- 发布流程改为确定性 zip（`zip -X` + 显式排序）、`95 --check` 硬核对，`13_qa` 支持 `--work`（W1 X-28；影响：发布可复现；验证：`95_compare_lines.py --check`）
+- `31_ckpt_manifest.py` 新增 `--check-release` 只读硬闸；`14_package.py` 包内 README 加“发布快照”注记（W1 X-17/X-27；影响：发布门禁/包内说明；验证：`31 --check-release`）
 - `docs/DATA.md` 补 A 线全版本 zip 校验和表与 P0-1 复现边界（W1 X-12/X-19；影响：发布台账；验证：`shasum -a 256`）
 - 文档地图登记现有 docs 状态，区分现行/历史/废弃（W1 M-P2-2；影响：文档检索；验证：`docs/README.md` 自检）
 
 ### 修复
 
+- 修复 Real/Regular 真字点结构差异的根因：`fontbuild.py` 将缓存起点归一为 tuple（X-11；影响：未来缓存构建；验证：`13_qa.py` outline match）
+- `13_qa.py` 新增 Real⊆Regular 归一化轮廓断言，缺字/真实轮廓变化即 ABORT（X-11；影响：A 线发布 QA；验证：`13_qa.py` 输出 `real-subset outline match 2261/2261`）
+- `97_check_terms.py` 扫描范围补 `OFL.txt`、`LICENSE`、`release*/OFL.txt`、`docs/REPORTS/*.md`（X-18/X-26；影响：许可/历史报告；验证：`97` 仍 `TERMS OK`）
 - 修正 `docs/ERRATA.md` E8：仓库与当前发布包内 `OFL.txt` 已改为 `Ming manuscript`，旧包按发布快照保留（W1 X-18；影响：许可来源描述；验证：`unzip -p *.zip OFL.txt`）
-- 修正 `docs/ERRATA.md` 增补 Real/Regular 真字点结构差异记录，待所有者选定修复方案（W1 X-11；影响：发布承诺；验证：见条目证据）
-- 修正 `docs/RELEASE-v1.7.2.md` 的孔洞与复现边界注记（W1 X-16；影响：历史发布说明阅读；验证：97 术语检查）
 
 ## [v1.7.3] - 2026-11-15
 

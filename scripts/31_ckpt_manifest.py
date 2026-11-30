@@ -67,6 +67,57 @@ INVALID = {"zi2zi_gan_multi_g_best.pt": "训练于 2026-10-24 05:27，用的是�
                                        "（多实例配对 71% 目标空白），模型不可用，仅作记录"}
 
 
+def check_release(ck: Path, release_names: set[str], manifest_path: Path) -> int:
+    """Read-only gate: every declared release checkpoint must exist, be marked
+    kind=release in the manifest, and have a manifest sha256 that matches the disk.
+    Exit 0 = pass, 1 = fail.  Never writes the manifest (P1-3 / W1 X-17).
+    """
+    ok = True
+    if not release_names:
+        print("FAIL        no release checkpoints declared (check --release-file)")
+        return 1
+    try:
+        man = json.loads(manifest_path.read_text())
+        items = man.get("items", [])
+    except Exception as exc:
+        print(f"FAIL        cannot read manifest {manifest_path}: {exc}")
+        return 1
+    by_file: dict[str, dict] = {it.get("file", ""): it for it in items}
+    by_base: dict[str, list[str]] = {}
+    for rel in by_file:
+        by_base.setdefault(Path(rel).name, []).append(rel)
+    for rel in sorted(release_names):
+        resolved = rel
+        if not (ck / resolved).is_file():
+            hits = by_base.get(Path(rel).name, [])
+            if len(hits) == 1:
+                resolved = hits[0]
+            else:
+                print(f"FAIL        release checkpoint missing on disk: {rel}")
+                ok = False
+                continue
+        p = ck / resolved
+        disk_sha = hashlib.sha256(p.read_bytes()).hexdigest()[:16]
+        it = by_file.get(resolved)
+        if it is None:
+            print(f"FAIL        release checkpoint not registered in manifest: {resolved}")
+            ok = False
+            continue
+        if it.get("kind") != "release":
+            print(f"FAIL        {it.get('file')} kind={it.get('kind')}, expected release")
+            ok = False
+        if it.get("status") != "ok":
+            print(f"FAIL        {it.get('file')} status={it.get('status')}, expected ok")
+            ok = False
+        if it.get("sha256_16") != disk_sha:
+            print(f"FAIL        {it.get('file')} sha256_16={it.get('sha256_16')} != disk {disk_sha}")
+            ok = False
+        if ok:
+            print(f"OK          {it.get('file')} kind=release sha256_16={disk_sha}")
+    print("RELEASE CKPT OK" if ok else "RELEASE CKPT FAILED")
+    return 0 if ok else 1
+
+
 def main():
     import argparse
     ap = argparse.ArgumentParser()
@@ -75,6 +126,9 @@ def main():
     ap.add_argument("--out", default="")
     ap.add_argument("--release-file", default="",
                     help="JSON with release checkpoint names (list or {release_ckpts:[...]})")
+    ap.add_argument("--check-release", action="store_true",
+                    help="read-only: verify declared release checkpoints are on disk, "
+                         "kind=release, and sha256 matches MANIFEST.json; do not write")
     args = ap.parse_args()
     global _RELEASE
     ck = Path(args.ckpt_dir)
@@ -103,6 +157,8 @@ def main():
         "invalid_reason": INVALID,
         "items": items,
     }
+    if args.check_release:
+        raise SystemExit(check_release(ck, set(_RELEASE), out_path))
     tmp = out_path.with_suffix(out_path.suffix + ".tmp")
     tmp.write_text(json.dumps(man, ensure_ascii=False, indent=1))
     tmp.replace(out_path)          # atomic on the same filesystem
