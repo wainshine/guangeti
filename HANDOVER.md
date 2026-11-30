@@ -33,7 +33,7 @@ M docs/RELEASE-v1.2.5-B.md  scripts/51_segment_b.py  scripts/54_label_b.py  scri
 **最近完成的事**（按时间倒序）：
 
 1. W1 文档整改 4 批已提交：`278a078` 治理入口/版本源、`47fd900` 口径/勘误、`e09e75b` 发布签核/包快照、B4 回执（本提交）。
-2. 写 `audit/r01/AUDIT-RECEIPT.md`：P2 7 项已闭环；P0 3 项部分完成（方案/数据/重建阻塞）；P1 6 项已闭环、10 项部分完成、6 项代码批未整改。
+2. 写 `audit/r01/AUDIT-RECEIPT.md`：P2 7 项已闭环；P0 1 已闭环/3 部分完成；P1 5 已闭环/9 部分完成/9 未整改；P3 1 未整改（35 项合计）。
 3. 只读复核 A/B/C 数据口径、M2-B 训练对象与 evaluator/test 污染，形成 `EVAL-CONTRACT`/D1/D2 计划草案（未写仓）。
 
 ## 2. 待办
