@@ -263,6 +263,11 @@ def main():
     args = ap.parse_args()
     if not 1 <= args.workers <= 8:
         ap.error(f"--workers must be 1..8 (global owner cap), got {args.workers}")
+    if args.method == "gan":
+        if not Path(args.ckpt).is_file():
+            ap.error(f"--ckpt not found: {args.ckpt}")
+        if args.ckpt_hardtail and not Path(args.ckpt_hardtail).is_file():
+            ap.error(f"--ckpt-hardtail not found: {args.ckpt_hardtail}")
 
     wd = Path(args.work)
     CFG.update(ckpt=args.ckpt, rel_width=args.rel_width, gan_res=args.gan_res,
@@ -328,7 +333,7 @@ def main():
         scale = float(np.clip(ribbon_scale_c(float(wm256.sum())) * 1.1, 0.3, 1.2))
         return B.render_ribbon(fr, scale=scale, dips=w, end_skew=0.9, taper=0.2,
                                size=S2, ss=2)
-    with ctx.Pool(args.workers) as pool, atomic_lines(args.out, expected=len(chars)) as fh:
+    with ctx.Pool(args.workers) as pool, atomic_lines(args.out, expected=len(chars), sort_key="char") as fh:
         for lo, rows in pool.imap_unordered(fn, tasks):
             for ch, g, tag, ok in rows:
                 if not ok:

@@ -450,6 +450,14 @@ def main():
                     help="fill-in model threshold, calibrated to match ink (E40)")
     ap.add_argument("--workers", type=int, default=8, choices=range(1, 9))
     args = ap.parse_args()
+    if args.method == "gan":
+        _ck = Path(args.ckpt)
+        if _ck == ROOT / "work" / "style_unet.pt":
+            _ck = ROOT / "work" / "ckpt" / "m2wt_ep090.pt"
+        if not _ck.is_file():
+            ap.error(f"--ckpt not found: {_ck}")
+        if args.ckpt_hardtail and not Path(args.ckpt_hardtail).is_file():
+            ap.error(f"--ckpt-hardtail not found: {args.ckpt_hardtail}")
     global CAPS, CAP_K, SIMPLIFY
     CAPS = bool(getattr(args, "caps", False))
     SIMPLIFY = float(getattr(args, "simplify", 0.0))
@@ -501,7 +509,7 @@ def main():
                  for i in range(0, len(chars), step)]
         fb = []
         done = 0
-        with ctx.Pool(args.workers) as pool, atomic_lines(args.out, expected=len(chars)) as fh:
+        with ctx.Pool(args.workers) as pool, atomic_lines(args.out, expected=len(chars), sort_key="char") as fh:
             for lo, rows in pool.imap_unordered(gan_chunk, tasks):
                 for ch, g, tag, ok in rows:
                     guard_failed = not ok
@@ -536,7 +544,7 @@ def main():
                   args.method) for i in range(0, len(chars), step)]
         done = 0
         results = {}
-        with ctx.Pool(args.workers) as pool, atomic_lines(args.out, expected=len(chars)) as fh:
+        with ctx.Pool(args.workers) as pool, atomic_lines(args.out, expected=len(chars), sort_key="char") as fh:
             for lo, rows in pool.imap_unordered(gen_chunk, tasks):
                 results[lo] = rows
                 while results and next(iter(sorted(results))) == min(results):
@@ -567,7 +575,7 @@ def main():
             results.extend(r)
     order = {c: i for i, c in enumerate(chars)}
     results.sort(key=lambda x: order[x[0]])
-    with atomic_lines(args.out, expected=n) as f:
+    with atomic_lines(args.out, expected=n, sort_key="char") as f:
         for ch, em, src in results:
             f.write(json.dumps({"char": ch, "contours": em, "src": src}, ensure_ascii=False) + "\n")
     print("done", len(results), "of", n)

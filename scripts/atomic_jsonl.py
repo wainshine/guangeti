@@ -16,8 +16,19 @@ from contextlib import contextmanager
 from pathlib import Path
 
 
+def _sort_tmp(tmp: Path, key: str) -> None:
+    import json
+    rows = []
+    with tmp.open(encoding="utf-8") as fh:
+        for line in fh:
+            if line.strip():
+                rows.append((json.loads(line).get(key, ""), line))
+    rows.sort(key=lambda x: x[0])
+    tmp.write_text("".join(line for _k, line in rows), encoding="utf-8")
+
+
 @contextmanager
-def atomic_lines(path, expected: int | None = None):
+def atomic_lines(path, expected: int | None = None, sort_key: str | None = None):
     dst = Path(path)
     tmp = dst.with_name(dst.name + ".tmp")
     fh = tmp.open("w", encoding="utf-8")
@@ -30,6 +41,8 @@ def atomic_lines(path, expected: int | None = None):
                 raise SystemExit(
                     f"ABORT: wrote {n} rows to {dst.name}, expected {expected}; "
                     "destination left untouched")
+        if sort_key:
+            _sort_tmp(tmp, sort_key)
         os.replace(tmp, dst)
     except BaseException:
         try:

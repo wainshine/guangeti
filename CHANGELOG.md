@@ -22,10 +22,11 @@
 - `AGENTS.md` 补 C 线冻结门原则与“统计口径三查”，并明确 v1.4.0 仅为候选（W1 X-13/X-14；影响：交接规则；验证：97 术语检查）
 - 发布流程改为确定性 zip（`zip -X` + 显式排序）、`95 --check` 硬核对，`13_qa` 支持 `--work`（W1 X-28；影响：发布可复现；验证：`95_compare_lines.py --check`）
 - `31_ckpt_manifest.py` 新增 `--check-release` 只读硬闸；`14_package.py` 包内 README 加“发布快照”注记（W1 X-17/X-27；影响：发布门禁/包内说明；验证：`31 --check-release`）
+- 新增 `scripts/109_generate_release.py`：从 `data/release-a.json` 读取主/补位 ckpt、阈值、res、simplify，校验 ckpt sha256，dry-run 打印单一 argv，`--confirm` 运行并核对 synthetic 行数（W1 X-12；影响：发布生成入口；验证：dry-run + limit=1 实跑）
 - 新增 `scripts/108_e39_e40_metrics.py`：从保留的 `work/generated_v163/v164.jsonl` 复算 E39/E40 构成、集合差与 provenance 对账，落盘 `work/e39_e40_metrics.json` + `work/guard_log.jsonl`（W1 X-21；影响：发布决策证据；验证：脚本 exit 0、728/799/586 对账）
 - 12 个多进程入口补线程 env（`OMP/MKL/OPENBLAS=1`）与 `--workers choices 1..8`（W1 X-32；影响：并发上限；验证：`py_compile`）
-- 生成脚本 `10/60/77` 改为临时文件+原子替换并断言行数，新增 `scripts/atomic_jsonl.py`；`36/61/78_fill_fallback*` 改为原子追加并断言行数（W1 X-33；影响：生成失败不再毁旧产物；验证：helper 单测 + `py_compile`）
-- 训练检查点写入 `meta`（argv/data/split/script sha256、git head、device、时间），新增 `--log` 日志落盘、`--fallback-json` 参数（W1 X-36；影响：可追溯性；验证：1-step 训练落 `/tmp` 并读回 meta/日志）
+- 生成脚本 `10/60/77` 改为临时文件+原子替换+按 `char` 排序并断言行数，新增 `scripts/atomic_jsonl.py`；`36/61/78_fill_fallback*` 改为原子追加并断言行数；`10/60/77` 开输出前校验 ckpt 存在（W1 X-33；影响：生成失败不再毁旧产物；验证：helper 单测 + limit=1 实跑 + `py_compile`）
+- 训练检查点写入 `meta`（argv/data/split/script sha256、git head、device、时间），新增 `--log` 日志落盘、`--fallback-json` 参数、生成输出按 `char` 排序（W1 X-36；影响：可追溯性；验证：1-step 训练落 `/tmp` 并读回 meta/日志）
 - `docs/DATA.md` 补 A 线全版本 zip 校验和表与 P0-1 复现边界（W1 X-12/X-19；影响：发布台账；验证：`shasum -a 256`）
 - 文档地图登记现有 docs 状态，区分现行/历史/废弃（W1 M-P2-2；影响：文档检索；验证：`docs/README.md` 自检）
 
