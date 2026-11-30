@@ -50,7 +50,7 @@
 
 - `build/` 四线字体哈希未变（A Regular `89120d52…`、Real `59b1154d…`；B `544ce807…`；C `8132f15f…`）。
 - `release/`、`release-b/`、`release-c/`、`data/` 在本轮 diff 中 **0 文件变更**。
-- 工作区仍有 16 个开工前既有改动（8 M + 8 ??），本轮未暂存、未覆盖。
+- 工作区已 clean：owner 用 `c2cef7a` 提交了 16 个开工前既有文件（8 M + 8 ??，按历史文档处理），本轮未改这些文件。
 - 临时测试产物只写 `/tmp`（已清理）；`work/e39_e40_metrics.json`、`work/guard_log.jsonl` 为 `work/` 派生证据，不入库。
 
 ## 5. 结论
