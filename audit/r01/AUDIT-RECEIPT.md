@@ -1,0 +1,186 @@
+# guangeti 审计回执 — 2026-11-30
+
+> 回执ID：`RCPT-GGT-20261130-01`｜对应派发单：`yiAgent/reports/w1-dispatch/guangeti.md`
+> 审计轮次：`W1`｜整改执行：编码/整改会话（guangeti）｜回执提交：`2026-11-30`｜复验状态：待复验
+> 整改基线：`audit-baseline: 174692c`（开工 HEAD）｜当前 HEAD：`e09e75b`（本回执提交前）
+> 范围：W1 非代码整改（文档/口径/入口/回执）；不改业务数据、不重建字体、不重打包、不 push、不切分支。
+
+## 1. 整改总览
+
+| 项 | 数量 | 说明 |
+|---|---|---|
+| 派发单问题总数 | 35 | P0 4 + P1 23 + P2 7 + P3 1；另 E-P1-03 已消项 |
+| 已闭环 | 13 | P2 7 项 + P1 6 项（见第 2 节） |
+| 部分完成 | 13 | P0 3 项 + P1 10 项；卡点/代码批见第 2、4 节 |
+| 未整改 | 8 | P1 代码批 6 项 + P3 1 项 + X-29 1 项 |
+| 申请豁免 | 0 | 无；P3 脏树需业主裁决 |
+
+一句话结论：P2 入口文件与 P0/P1 中可文档闭环的项已落地并提交；P0-2/P0-1 的代码/重建部分、P1 门禁脚本与可复现性属“代码批”，未获批准前不做；P3 既有脏树保持原样。
+
+主要 commit：
+
+```text
+278a078 docs(repo): 补齐治理入口与版本源
+47fd900 docs(handbook): 对齐三线口径与勘误
+e09e75b docs(release): 补发布签核步骤与包内快照勘误
+```
+
+## 2. 问题闭环明细
+
+> 状态口径：`已闭环` / `部分完成`（写明卡点）/ `未整改`（写明代码批或阻塞）。
+
+| 问题ID | 等级 | 整改动作（改了什么） | 修改文件 | commit | 复现/验证命令 | 实际结果 | 自查结论 |
+|---|---|---|---|---|---|---|---|
+| X-11 | P0 | 登记 Real/Regular 点结构差异（E12）与发布流程双路径注记；未改代码/未重建 | `docs/ERRATA.md`；`AGENTS.md`；`docs/PROJECT_STATE.md` | 47fd900 | `grep -n "E12" docs/ERRATA.md` | 条目存在，含 1,675/1,675 点差、12/1,675 像素差与三方案指针 | 部分完成（方案待业主选①/②/③；代码批未做） |
+| X-12 | P0 | 写清 release-a reproduce 只覆盖真字→合字→标点→QA，不含 10_generate；混合参数不可逐字复现 | `docs/DATA.md`；`AGENTS.md` | 47fd900 | `grep -n "5.2 发布口径复现边界" docs/DATA.md` | 边界节与 AGENTS 注记存在 | 部分完成（统一生成驱动/重建属代码批，阻塞） |
+| X-13 | P0 | AGENTS 增 P0-4 冻结门两张表口径、合格真迹优先原则、`real_rejected.jsonl` 阻塞登记 | `AGENTS.md` | 47fd900 | `grep -n "P0-4 冻结门口径" AGENTS.md` | 条目存在；RELEASE-v1.3.0-C 原有四级门表不变 | 部分完成（`work-c/real_rejected.jsonl` 属业务数据，未重建，阻塞） |
+| X-14 | P0 | 复核 release-c.json 与 C 发布说明已更新到 v1.4.0 口径 | 未改（核对） | — | `python3 -c "import json;d=json.load(open('data/release-c.json'));print(d['version'],d['unseen_dice'],d['clean_chamfer'],d['fallback_share_of_basic'])"` | `1.4.0 0.469 6.62 0.0905`；RELEASE-v1.3.0-C 已写旧值不可复现与双口径 | 已闭环 |
+| E-P1-02 | P1 | AGENTS 发布流程加第 8 步：门禁通过→业主签字→才打 tag；tag 命名与存量 20 tag 待业主判定 | `AGENTS.md` | e09e75b | `grep -n "签核" AGENTS.md` | 步骤 8 存在 | 部分完成（存量 tag 签字/豁免需业主一次性裁决，非文档可闭环） |
+| X-15 | P1 | 核对 ERRATA E10 已登记 v1.7.1=21,036（44 码位）历史口径 | 未改（核对） | — | `grep -n "E10" docs/ERRATA.md` | E10 存在，写明 v1.7.2 撤 2 个→21,034 | 已闭环 |
+| X-16 | P1 | 核对孔洞口径：ERRATA E11 定案、RELEASE-v1.7.2 已注 1.4%、`71_holes` 落 seed/cmd | 未改（核对） | — | `grep -n "E11" docs/ERRATA.md`；`grep -n "seed\|cmd" scripts/71_holes.py \| head` | E11 存在；71 的 json 含 seed/cmd/args | 已闭环（历史发布说明正文不改，按 ERRATA 留痕） |
+| X-17 | P1 | 核对 MANIFEST 24 项、2 个 release、release-a 记录检查点 SHA | 未改（核对） | — | `python3 -c "import json,collections;d=json.load(open('work/ckpt/MANIFEST.json'));print(len(d['items']),collections.Counter(i['kind'] for i in d['items']))"` | `24 Counter({'snapshot':11,'best':6,'core':3,'final':2,'release':2})`；release=`m2_ep080.pt`,`m2wt_ep090.pt` | 部分完成（登记已闭环；`31 --check-release` 硬闸属代码批） |
+| X-18 | P1 | 实测当前三包 OFL 已为 manuscript；ERRATA E8 由“根/包内仍 woodblock”更新为“当前已修、旧三包为发布快照” | `docs/ERRATA.md` | e09e75b | `for z in GuanGeKai-v1.7.3.zip GuanGeKai-B-v1.2.5.zip GuanGeKai-C-v1.4.0.zip; do unzip -p "$z" OFL.txt \| sed -n 8p; done` | 三行均为 `Ming-dynasty manuscript`；旧三包仍 woodblock，已登记 | 部分完成（97 扫 OFL/LICENSE 属代码批） |
+| X-19 | P1 | DATA.md §5.1 新增根目录 25 个 zip 全量表（哈希/大小/日期）；登记 3 个“账本有记录、制品缺失”；§5.2 复现边界 | `docs/DATA.md` | 47fd900 | `python3 - <<'PY'`（见第 3 节 X-19） | 25 行表；B 线历史 zip 台账未改（`DATA-B.md` 既有未提交改动，保持不动） | 部分完成（B 段与自动核对脚本未做） |
+| X-20 | P1 | 核对同字地板已落盘并修正文档 | 未改（核对） | — | `python3 -c "import json;d=json.load(open('work/chamfer_floor.json'));print(d['median'],d['ci95_bootstrap'],d['gan_clean617']['median'])"` | `5.422 [5.281,5.604] 6.126`；ERRATA E9 已撤回 5.16/5.92/15% | 已闭环 |
+| X-21 | P1 | 未做：E39/E40 指标落盘与混合生成固化为脚本 | — | — | — | 文件不存在（`work/e39_e40_metrics.json`） | 未整改（代码批 C3） |
+| X-22 | P1 | PROJECT_STATE 增“文档状态”说明与 §8.0 当前未决 / §8.1 历史未决分区；§7.2 登记 E12 | `docs/PROJECT_STATE.md` | 47fd900 | `grep -n "8.0 当前未决" docs/PROJECT_STATE.md` | 分区存在；§12–§20 标为历史 | 部分完成（全文重写未做，仅收敛现状段） |
+| X-23 | P1 | 核对 README 已为 v1.7.3/2,261/6.13/4.1%，无 0.549/5.92/5.16/21,036/“去色”旧口径 | 未改（核对） | — | `grep -nE "0.549\|5\\.92\|5\\.16\|21,036\|去色" README.md` | 无命中；README 头部与字库构成为当前值 | 已闭环 |
+| X-24 | P1 | DATA/GLOSSARY/CONVENTIONS/method 对齐：method 2,292→2,261、C ribbon 1,313/1,899、97 状态、DATAB/C 指针；CONVENTIONS 标历史快照 | `docs/DATA.md`；`docs/GLOSSARY.md`；`docs/CONVENTIONS.md`；`docs/method.md` | 47fd900 | `grep -n "1,675 提到万级" docs/method.md`；`grep -n "1,899" docs/GLOSSARY.md docs/CONVENTIONS.md` | 旧口径已改；CONVENTIONS 顶部标“历史迁移记录” | 部分完成（DATA-B/C 正文既有未提交改动，未触碰） |
+| X-25 | P1 | 核对 release-a/b/c 的 date semantics 与 AGENTS v1.3.0 release_date 11-02 | 未改（核对） | — | `grep -n "release_date\|date_semantics\|release_date_basis" data/release-a.json data/release-b.json data/release-c.json` | 三文件均有日期语义；AGENTS 写 v1.3.0 发布日 2026-11-02 | 已闭环 |
+| X-26 | P1 | 未做：97 扫描目标缺 docs/index.html/REPORTS、OFL/LICENSE；正则已含 44/21,036 | — | — | `grep -n "targets" scripts/97_check_terms.py` | 现有 targets 未含 OFL/LICENSE | 未整改（代码批 C2） |
+| X-27 | P1 | ERRATA E3 更新为当前三包 README 版本并登记包内相对链接风险；E4 记录当前图片文件名/日期 | `docs/ERRATA.md` | e09e75b | `grep -n "E3\|E4" docs/ERRATA.md` | E3/E4 已更新 | 部分完成（`14_package.py` 剥离/改写链接属代码批） |
+| X-28 | P1 | 未做：确定性 zip、95 --check、13_qa --work | — | — | — | 未改 | 未整改（代码批 C2） |
+| X-29 | P1 | 未做：C §5.1/§6 结构性修复落地 | — | — | — | 依赖 C 线数据/重跑；RELEASE-v1.3.0-C 已有四级门表 | 未整改（需 C 线，阻塞/排期） |
+| X-30 | P1 | 部分核对：RELEASE-v1.3.0-C“已知边界”已写 ep090 训练于清理前 pairs、生成用清理后 chosen | 未改（核对） | — | `grep -n "已知边界" docs/RELEASE-v1.3.0-C.md` | 条目存在 | 部分完成（出厂 README 与 20 字视觉复核未做） |
+| X-31 | P1 | 部分核对：DATA-C §6 已有 83 --write、README-C 重建节已列 83；83 代码级 C 缺失/先检后写/zip 钉死未做 | 未改（核对） | — | `grep -n "83_verify_ab_c" docs/DATA-C.md README-C.md` | 两处均存在 | 部分完成（83 代码改动属代码批） |
+| X-32 | P1 | 未做：并发硬约束写入脚本 | — | — | — | 未改 | 未整改（代码批 C4） |
+| X-33 | P1 | 未做：生成脚本临时文件+原子替换/断言行数 | — | — | — | 未改 | 未整改（代码批 C3/C4） |
+| X-34 | P1 | 未做：14_package 导入即改写/--out 绕过/硬编码 | — | — | — | 未改 | 未整改（代码批 C3） |
+| X-35 | P1 | 未做：C 审计脚本改 OFL 字体 | — | — | — | 未改 | 未整改（代码批 C4） |
+| X-36 | P1 | 未做：训练/生成可复现与留痕 | — | — | — | 未改 | 未整改（代码批 C3） |
+| M-P1-1 | P2 | 新建 HANDOVER.md（五段/必填字段/残留说明） | `HANDOVER.md` | 278a078 | `python3 ../yiAgent/scripts/check_handover.py --projects guangeti` | 不合格 0 | 已闭环 |
+| M-P1-2 | P2 | 新建 CHANGELOG.md（最近版本条目 + 未发布 W1 条目） | `CHANGELOG.md` | 278a078 | `test -f CHANGELOG.md` | 存在 | 已闭环 |
+| M-P1-3 | P2 | 新建 CONTRACTS.md（三线字体交付契约/不变量/失败模式） | `CONTRACTS.md` | 278a078 | `test -f CONTRACTS.md` | 存在 | 已闭环 |
+| M-P2-1 | P2 | 新建 project.md（指针式规格，含目标/架构/接口） | `project.md` | 278a078 | `test -f project.md` | 存在，含链接与 ≥80 字 | 已闭环 |
+| M-P2-2 | P2 | 新建 docs/README.md 文档地图（唯一位置约定 + 活文档索引） | `docs/README.md` | 278a078 | `test -f docs/README.md` | 存在，登记 30 项 | 已闭环 |
+| M-P2-5 | P2 | 新建 VERSION（A 1.7.3）、VERSION.B（1.2.5）、VERSION.C（1.4.0） | `VERSION`、`VERSION.B`、`VERSION.C` | 278a078 | `cat VERSION VERSION.B VERSION.C` | `1.7.3 1.2.5 1.4.0` | 已闭环 |
+| M-P2-6 | P2 | 新建 DECISIONS.md（5 条 ADR 指针式） | `DECISIONS.md` | 278a078 | `test -f DECISIONS.md` | 存在，D-001–D-005 | 已闭环 |
+| M-P3-dirty | P3 | 未处理：开工前既存 8 个已跟踪修改 + 8 个未跟踪文件，非本次改动 | — | — | `git status --short` | 16 行（8 M + 8 ??），已写入 HANDOVER | 未整改（业主裁决归属） |
+
+## 3. 逐条证据
+
+### X-11（Real/Regular 点结构差异）
+
+- **原问题与证据**（引派发单/自审 P0-2）：`07 --reuse-contours` → `5733ca42…`；重描摹 → `bf278ab1…`（发布 Real）；
+  1,675/1,675 字点结构不同；12/1,675 字 128px 渲染有差，最差 IoU 0.99683。
+- **整改后证据**：
+
+```text
+命令：grep -n "E12" docs/ERRATA.md
+输出：166:## E12. Real.ttf 与 Regular.ttf 的同字真字轮廓点结构不一致（2026-11-30 登记，待决策）
+```
+- **未改代码/未重建**：`scripts/fontbuild.py:136`、`scripts/13_qa.py` 未动；等待业主选①/②/③。
+
+### X-12（release-a 复现性）
+
+- **整改后证据**：
+
+```text
+命令：grep -n "5.2 发布口径复现边界" docs/DATA.md
+输出：…5.2 发布口径复现边界（P0-1，2026-11-30 登记）
+```
+- 明确 `reproduce` 不含 `10_generate`；未宣称“全链可复现”。
+
+### X-14（C 线发布口径）
+
+```text
+命令：python3 -c "import json;d=json.load(open('data/release-c.json'));print(d['version'],d['unseen_dice'],d['clean_chamfer'],d['fallback_share_of_basic'])"
+输出：1.4.0 0.469 6.62 0.0905
+```
+
+### X-19（A 线 zip 校验和表）
+
+```text
+命令：python3 - <<'PY'
+import hashlib,glob,os
+for p in sorted(glob.glob('GuanGeKai*.zip')):
+    h=hashlib.sha256(open(p,'rb').read()).hexdigest()
+    print(os.path.basename(p), os.path.getsize(p), h)
+PY
+输出：25 个 zip 的 size/sha256（已写入 docs/DATA.md §5.1）
+```
+
+### X-23（README 旧口径）
+
+```text
+命令：grep -nE "0\.549|5\.92|5\.16|21,036|44 个码位|去色" README.md
+输出：（无匹配）
+```
+
+### X-18（OFL 实测）
+
+```text
+命令：for z in GuanGeKai-v1.7.3.zip GuanGeKai-B-v1.2.5.zip GuanGeKai-C-v1.4.0.zip; do unzip -p "$z" OFL.txt | sed -n 8p; done
+输出：
+Real (scanned) glyphs ... Ming-dynasty manuscript
+Real (scanned) glyphs ... Ming-dynasty manuscript
+Real (scanned) glyphs ... Ming-dynasty manuscript
+```
+
+### X-20（同字地板）
+
+```text
+命令：python3 -c "import json;d=json.load(open('work/chamfer_floor.json'));print(d['median'],d['ci95_bootstrap'],d['gan_clean617']['median'])"
+输出：5.422 [5.281, 5.604] 6.126
+```
+
+### P2 入口文件
+
+```text
+命令：python3 /Users/wainshine/newAI/yiAgent/scripts/audit_projects.py --projects guangeti --no-write --fail-on none
+输出：完成：1 个项目｜问题 2 项（P0=0 P1=0 P2=1 P3=1）
+
+命令：python3 /Users/wainshine/newAI/yiAgent/scripts/check_handover.py --projects guangeti
+输出：check_handover 1.0.0｜项目 1｜不合格 0
+```
+
+## 4. 未闭环与豁免
+
+| 问题ID | 状态 | 卡点 | 计划完成 | 申请豁免？ |
+|---|---|---|---|---|
+| X-11 | 部分完成 | 业主未选修复方案；代码/重建未做 | 业主决策后代码批 | 否 |
+| X-12 | 部分完成 | 需统一生成驱动/重跑全链，属重建 | 代码批 C3，需授权 | 否 |
+| X-13 | 部分完成 | `work-c/real_rejected.jsonl` 属业务数据 | C 线会话 | 否 |
+| X-17/X-18/X-19/X-24/X-27/X-30/X-31 | 部分完成 | 剩余部分为代码或 B/C 既有未提交文档 | 代码批 / 业主先处理脏树 | 否 |
+| E-P1-02 | 部分完成 | 存量 20 个 tag 需业主判定 | 业主 | 否 |
+| X-21/X-26/X-28/X-32..X-36 | 未整改 | 必须改业务代码/生成链；未获代码批批准 | 待批准 | 否 |
+| X-29 | 未整改 | 依赖 C 线数据/重跑与 owner 决策 | C 线排期 | 否 |
+| M-P3-dirty | 未整改 | 开工前既存 8+8 文件，来源非本会话 | 业主裁决 | 否 |
+
+## 5. 残留风险与说明
+
+- **既有脏树**：开工前 `git status` 已有 8 个修改 + 8 个未跟踪文件（`.gitignore`、`docs/DATA-B/C.md`、
+  `docs/EXPERIMENTS-C.md`、`docs/RELEASE-v1.2.5-B.md`、`scripts/51/54/pageproc` 与 B/C 审计/panel 文件）。
+  本会话未暂存、未提交、未覆盖；`docs/DATA-B/C.md`、`RELEASE-v1.2.5-B.md` 的 W1 项因此未动。
+- **`tests/` 与本地门禁**：`audit_projects.py` 仍报 P2（治理仓已登记为治理仓待办：本仓有 `13_qa`/`83`/`97`
+  自检锚点，但无 `tests/` 目录）；本会话未新建测试目录（W1 范围外）。
+- **P0-2 未修**：当前仍有两个制品点结构不一致；任何“Real 是 Regular 逐点子集”的表述都不成立，
+  只能写“可见字形一致，点结构差异见 ERRATA E12”。
+- **P0-1 未修**：合成字生成链仍不可逐字复现；发布说明/文档不得宣称“按 release-a 全链复现”。
+- **未跑写盘脚本**：未运行 `13_qa`/`71_holes --json`/`10_generate`/`14_package`/任何训练或打包命令；
+  只读取证 + `83_verify_ab_c.py`（默认只读，输出 `A/B INTACT`）。
+- **范围外发现**（未修）：`docs/DATA-C.md` §5.1.1 “v1.4.0 C-Q10 damaged 40 / gate false”是旧口径；
+  `docs/EXPERIMENTS-C.md`、`docs/RELEASE-v1.2.5-B.md` 的既有未提交改动未核对；`DATA-B`/`DATA-C` 的
+  P1 台账项依赖这些文件先由 owner 处理。
+
+## 6. 审计方复验
+
+| 复验项 | 做法 | 结果 |
+|---|---|---|
+| 抽查 P0/P2 修改 | 重跑第 3 节命令；检查 `git show 278a078 47fd900 e09e75b` | 待复验 |
+| 复现证据有效性 | 上列命令均可在本仓根独立运行 | 待复验 |
+| 是否引入新问题 | `python3 ../yiAgent/scripts/audit_projects.py --projects guangeti --no-write` | 待复验 |
+| 制品未动 | `python3 scripts/83_verify_ab_c.py`（默认只读） | `A/B INTACT`，exit 0 |
+
+- 复验人：待审计会话｜复验日期：待定｜结论：待复验
+- 签字：待业主/审计负责人；**审计方不得对自己整改的内容签字。**

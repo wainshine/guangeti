@@ -12,11 +12,11 @@
 | 项 | 值 |
 |---|---|
 | 当前版本 | A `1.7.3` / B `1.2.5` / C `1.4.0`（唯一源：`VERSION`、`VERSION.B`、`VERSION.C`） |
-| Git 分支 / HEAD | `main` / 基线 `174692c`；本文件随 W1 批次提交，最新 HEAD 以 `git log -1` 为准 |
-| 未提交改动 | 有：开工前既存 8 个已跟踪修改 + 8 个未跟踪文件（W1 范围外，见下）；本会话按批次提交 W1 文件 |
+| Git 分支 / HEAD | `main` / W1 批次 HEAD 以 `git log -1` 为准；开工基线 `174692c`，本文件随 B4 提交 |
+| 未提交改动 | 有：开工前既存 8 个已跟踪修改 + 8 个未跟踪文件（W1 范围外，见下）；W1 文件已按 4 批提交 |
 | 版本域 | 产品版本（三产品线同仓） |
-| 最近一次验证 | `python3 ../yiAgent/scripts/audit_projects.py --projects guangeti --no-write`；`check_handover.py`；`97_check_terms.py` |
-| 已知失败/报错 | W1 前基线：`audit_projects` 报 8 个 P2 + 1 个 P3；`tests/` 与本地门禁属治理仓待办 |
+| 最近一次验证 | `audit_projects --no-write`：问题 2 项（P2 tests / P3 dirty）；`check_handover`：不合格 0；`97`：TERMS OK；`83`：A/B INTACT |
+| 已知失败/报错 | `tests/` 与本地门禁未建（治理仓待办）；P3 脏树未处理；P0-2/P0-1 代码批未做 |
 | 后台任务 | 无 |
 | 环境状态 | Python 3.14 + fontTools/numpy 可用；源 PDF 与 `data/base/` 字体已就位；不动 `data/vendor/zi2zi-JiT` |
 
@@ -32,8 +32,9 @@ M docs/RELEASE-v1.2.5-B.md  scripts/51_segment_b.py  scripts/54_label_b.py  scri
 
 **最近完成的事**（按时间倒序）：
 
-1. 只读复核 A/B/C 数据口径、M2-B 训练对象与 evaluator/test 污染，形成 `EVAL-CONTRACT`/D1/D2 计划草案（未写仓）。
-2. 建立 W1 治理入口文件与版本源（本批提交）。
+1. W1 文档整改 4 批已提交：`278a078` 治理入口/版本源、`47fd900` 口径/勘误、`e09e75b` 发布签核/包快照、B4 回执（本提交）。
+2. 写 `audit/r01/AUDIT-RECEIPT.md`：P2 7 项已闭环；P0 3 项部分完成（方案/数据/重建阻塞）；P1 6 项已闭环、10 项部分完成、6 项代码批未整改。
+3. 只读复核 A/B/C 数据口径、M2-B 训练对象与 evaluator/test 污染，形成 `EVAL-CONTRACT`/D1/D2 计划草案（未写仓）。
 
 ## 2. 待办
 
@@ -43,7 +44,8 @@ M docs/RELEASE-v1.2.5-B.md  scripts/51_segment_b.py  scripts/54_label_b.py  scri
 | P0 | X-12 release-a 复现边界 | 文档写清“只复现字形子集、不重生成合成字”；代码批做单一生成驱动 | 文档条目 + 阻塞登记 | 需重跑全链，阻塞 |
 | P0 | X-13 C 冻结门 | AGENTS 补 §5.1 原则/统计口径三查；`real_rejected.jsonl` 重建 | 文档条目 + 数据文件 | 数据文件属业务数据，阻塞 |
 | P0 | X-14 C 发布旧数字 | 复核 `release-c.json` 与 RELEASE 文档；登记已消项证据 | 回执“已消项”行 | 无 |
-| P1 | W1 文档批次 | 按 B1→B2→B3→B4 执行并提交 | `audit_projects` 问题数下降；`97_check_terms` OK | 无 |
+| P1 | W1 文档批次 | 已完成 B1→B3 提交；B4 回执为本提交 | `audit_projects` 问题 2（P2 tests/P3 dirty）；`97` OK；`83` INTACT | 无 |
+| P1 | 代码批（X-11/X-12/X-17/X-18/X-21/X-26/X-28/X-32..X-36） | 先报代码批计划给业主确认；未批准不写业务代码 | 计划+验收 | 业主确认 |
 | P1 | 评估契约/评测器 v2/D1/D2 | 本轮不改代码；另立计划，等所有者确认边界 | 计划文档 | 所有者确认 |
 | P2 | 历史文档数字清理 | DATA/DATA-B/C、RELEASE 历史说明按 ERRATA 只追加 | 97 术语检查 | B/C 既有脏文件先由 owner 提交 |
 | P3 | 工作区残留 | 由所有者决定既有 8+8 文件的提交/丢弃 | `git status` 干净或有书面说明 | 所有者 |
@@ -88,17 +90,19 @@ git diff --check
 
 | 验证项 | 命令 | 期望结果 | 上次结果 |
 |---|---|---|---|
-| 交接完整 | `check_handover.py --projects guangeti` | 不合格 0 | 待跑 |
-| 文档健康 | `audit_projects.py --no-write` | P2 数下降；tests/P3 残留 | 待跑 |
+| 交接完整 | `check_handover.py --projects guangeti` | 不合格 0 | 2026-11-30 通过 |
+| 文档健康 | `audit_projects.py --no-write` | P2 仅 tests；P3 dirty | 2026-11-30 问题 2 |
 | 术语 | `97_check_terms.py` | `TERMS OK` | 2026-11-30 通过 |
+| 数字台账 | `audit/tools/check_doc_numbers.py` | `DOC NUMBERS OK` | 2026-11-30 通过 |
+| 制品/三线完整性 | `83_verify_ab_c.py`（默认只读） | `A/B INTACT` | 2026-11-30 通过 |
 | 校验和 | `shasum -a 256 build/*.ttf` | 与 `data/release-*.json` 一致 | 2026-11-15 记录 |
 
 ## 5. 下一步第一个动作
 
-**动作**：打开 `audit/r01/AUDIT-RECEIPT.md`，按 P0 顺序确认 X-11 的修复方案（①/②/③），然后执行下一批文档整改。
+**动作**：把 `audit/r01/AUDIT-RECEIPT.md` 第 4 节“代码批/阻塞”整理成代码批计划发给业主，先定 X-11 的①/②/③与 X-12/X-17/X-18/X-26/X-28 的优先级。
 
-**为什么是它**：X-11 是唯一会破坏“Real 是 Regular 真字子集”发布承诺的开放 P0；方案未定，后续发布/重建都无法收口。
+**为什么是它**：W1 文档批已收口；剩余 P0/P1 全部卡在“代码/重建需批准”，不确认就无法继续闭环。
 
-**做完后的预期状态**：回执中 X-11 有明确方案与责任人；`docs/ERRATA.md` 与 `AGENTS.md` 的口径一致。
+**做完后的预期状态**：回执中 X-11 有明确方案与责任人；代码批获批后按单变量/显式路径逐项提交，不改已发布制品。
 
 **如果做不下去**：先跑第 4 节治理检查收集现状；把阻塞原因写回 `audit/r01/AUDIT-RECEIPT.md`，不擅自重建字体。
