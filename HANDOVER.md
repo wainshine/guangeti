@@ -34,7 +34,8 @@ M docs/RELEASE-v1.2.5-B.md  scripts/51_segment_b.py  scripts/54_label_b.py  scri
 
 1. W1 文档+代码整改已提交：`278a078` 治理入口、`47fd900` 口径/勘误、`e09e75b` 发布签核、`bd53c4b`+`88e2798` 回执、`b8e8582` C 线边界、`359d1ea` P0-2 代码修复、`ac53146` 门禁/扫描扩展。
 2. P0-2 根因已修（fontbuild 归一 tuple）+ 13_qa 归一化 Real⊆Regular 断言（2,261/2,261 通过）；两历史 TTF 未重建。
-3. 上述工具均已落地；2026-11-30 自审计发现并修复 F1–F4（109 expected rows、31 逐项输出、AGENTS 流程、DATA/PROJECT_STATE 旧表述），见 `audit/r01/SELF-AUDIT-2026-11-30.md`。
+3. 自审计发现并修复 F1–F4（109 expected rows、31 逐项输出、AGENTS 流程、DATA/PROJECT_STATE 旧表述），见 `audit/r01/SELF-AUDIT-2026-11-30.md`。
+4. 回执已补 §0 交付说明与 20 commit 列表（提交 `292b105`）；W1 状态 21 闭环 / 13 部分 / 1 未整改（P3 脏树）。
 3. 只读复核 A/B/C 数据口径、M2-B 训练对象与 evaluator/test 污染，形成 `EVAL-CONTRACT`/D1/D2 计划草案（未写仓）。
 
 ## 2. 待办
