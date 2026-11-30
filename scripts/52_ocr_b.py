@@ -9,6 +9,12 @@ cell↔line mapping exact.
 """
 from __future__ import annotations
 
+import os
+
+# owner rule: <=10 threads / 20 cores.  Set before numpy/cv2/torch import these libraries.
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
 import argparse
 import json
 import sys
@@ -73,7 +79,7 @@ def main():
                          "costs a third of the dewarp time for identical accuracy")
     ap.add_argument("--coord-scale", type=float, default=2.0,
                     help="multiply emitted boxes by this to reach the cell coordinate space")
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--workers", type=int, default=8, choices=range(1, 9))
     ap.add_argument("--out", default=str(ROOT / "work-b" / "ocr_pages.jsonl"))
     ap.add_argument("--skip-empty", action="store_true", default=True,
                     help="skip pages whose segmentation produced no cells")

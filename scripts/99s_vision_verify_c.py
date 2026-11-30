@@ -7,6 +7,12 @@ Prompt is neutral: the expected label is NOT shown, so the answer can be compare
 against our label without anchoring.  Results are cached by crop sha256.
 """
 from __future__ import annotations
+
+import os
+
+# owner rule: <=10 threads / 20 cores.  Set before numpy/cv2/torch import these libraries.
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
 import argparse, base64, hashlib, json, os, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -63,7 +69,7 @@ def main():
     ap.add_argument("--data", default=str(ROOT / "work-c/exp/v3d2"))
     ap.add_argument("--out", default=str(ROOT / "work-c/exp/v3d2/vision_verify.jsonl"))
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=4, choices=range(1, 9))
     ap.add_argument("--cache", default=str(ROOT / "work-c/vision_cache.json"))
     args = ap.parse_args()
     key = os.environ.get("VISION_API_KEY", "")

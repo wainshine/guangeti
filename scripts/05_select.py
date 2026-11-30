@@ -1,6 +1,12 @@
 """Choose the best instance for every character (robust per-label medoid)."""
 from __future__ import annotations
 
+import os
+
+# owner rule: <=10 threads / 20 cores.  Set before numpy/cv2/torch import these libraries.
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
 import json
 from collections import defaultdict
 from pathlib import Path

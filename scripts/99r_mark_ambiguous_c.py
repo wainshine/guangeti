@@ -7,6 +7,12 @@ The patch is a `bad=True` flag in a copy of cells.jsonl; 05 already knows how
 to prefer clean samples and drop characters whose every sample is bad.
 """
 from __future__ import annotations
+
+import os
+
+# owner rule: <=10 threads / 20 cores.  Set before numpy/cv2/torch import these libraries.
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
 import argparse, json, collections, multiprocessing as mp
 from pathlib import Path
 import numpy as np, cv2
@@ -40,7 +46,7 @@ def check(task):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(W / "exp/v3d3"))
-    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--workers", type=int, default=6, choices=range(1, 9))
     args = ap.parse_args()
     out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
     base = collections.defaultdict(list); ink = collections.defaultdict(list)

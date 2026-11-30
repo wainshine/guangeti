@@ -9,6 +9,12 @@ same recipe that shipped in A/B: single instance, 5-layer PatchGAN, hinge, augme
 """
 from __future__ import annotations
 
+import os
+
+# owner rule: <=10 threads / 20 cores.  Set before numpy/cv2/torch import these libraries.
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
 import argparse
 import json
 import sys
@@ -251,7 +257,7 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--only", default="", help="comma separated characters (repair a few)")
     ap.add_argument("--out-append", action="store_true")
-    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--workers", type=int, default=6, choices=range(1, 9))
     args = ap.parse_args()
     if not 1 <= args.workers <= 8:
         ap.error(f"--workers must be 1..8 (global owner cap), got {args.workers}")

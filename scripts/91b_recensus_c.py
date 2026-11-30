@@ -10,6 +10,12 @@ cached JPEG is already rectified.
 """
 from __future__ import annotations
 
+import os
+
+# owner rule: <=10 threads / 20 cores.  Set before numpy/cv2/torch import these libraries.
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
 import argparse
 import json
 import sys
@@ -61,7 +67,7 @@ def one(task):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--workers", type=int, default=6, choices=range(1, 9))
     args = ap.parse_args()
     rows = [json.loads(l) for l in open(WORK / "page_stats.jsonl")]
     tasks = [(r["key"], WORK / "pages150" / (r["key"] + ".jpg"), r["angle"]) for r in rows]

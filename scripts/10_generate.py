@@ -1,6 +1,12 @@
 """Generate the missing CJK characters (style-transfer model, or brush fallback)."""
 from __future__ import annotations
 
+import os
+
+# owner rule: <=10 threads / 20 cores.  Set before numpy/cv2/torch import these libraries.
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
 import argparse
 import json
 import os

@@ -9,6 +9,12 @@ untouched so its reproducibility chain stays fixed.
 """
 from __future__ import annotations
 
+import os
+
+# owner rule: <=10 threads / 20 cores.  Set before numpy/cv2/torch import these libraries.
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
 import argparse
 import json
 import sys
@@ -224,7 +230,7 @@ def main():
                          "already normalised with blend 0.8, so 1.0 re-normalises a second "
                          "time and pulls synthetic glyphs to WenKai's box")
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--workers", type=int, default=6, choices=range(1, 9))
     args = ap.parse_args()
     if not 1 <= args.workers <= 8:
         ap.error(f"--workers must be 1..8 (owner's cap: 10 threads / 20 cores); got {args.workers}")

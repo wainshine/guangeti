@@ -20,6 +20,12 @@ Outputs (coordinates in the 150 dpi rectified space, p300 = 2 * p150):
 """
 from __future__ import annotations
 
+import os
+
+# owner rule: <=10 threads / 20 cores.  Set before numpy/cv2/torch import these libraries.
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
 import argparse
 import json
 import os
@@ -103,7 +109,7 @@ def run_page(task):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--workers", type=int, default=6, choices=range(1, 9))
     ap.add_argument("--variants", default="v6,v5")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--keys", default="", help="comma separated page keys (debug)")
