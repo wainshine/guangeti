@@ -15,7 +15,7 @@
 | Git 分支 / HEAD | `main` / W1 批次 HEAD 以 `git log -1` 为准；开工基线 `174692c`，本文件随 B4 提交 |
 | 未提交改动 | 有：开工前既存 8 个已跟踪修改 + 8 个未跟踪文件（W1 范围外，见下）；W1 文件已按 4 批提交 |
 | 版本域 | 产品版本（三产品线同仓） |
-| 最近一次验证 | `audit_projects --no-write`：问题 2 项（P2 tests / P3 dirty）；`check_handover`：不合格 0；`97`：TERMS OK；`83`：A/B INTACT |
+| 最近一次验证 | 自审计矩阵：compileall 0；13_qa outline 2261/2261；31 A/B/C gate OK；109 dry-run/limit=1 OK；check_handover 0；97 TERMS OK；83 A/B INTACT |
 | 已知失败/报错 | `tests/` 与本地门禁未建（治理仓待办）；P3 脏树未处理；P0-2/P0-1 代码批未做 |
 | 后台任务 | 无 |
 | 环境状态 | Python 3.14 + fontTools/numpy 可用；源 PDF 与 `data/base/` 字体已就位；不动 `data/vendor/zi2zi-JiT` |
@@ -34,7 +34,7 @@ M docs/RELEASE-v1.2.5-B.md  scripts/51_segment_b.py  scripts/54_label_b.py  scri
 
 1. W1 文档+代码整改已提交：`278a078` 治理入口、`47fd900` 口径/勘误、`e09e75b` 发布签核、`bd53c4b`+`88e2798` 回执、`b8e8582` C 线边界、`359d1ea` P0-2 代码修复、`ac53146` 门禁/扫描扩展。
 2. P0-2 根因已修（fontbuild 归一 tuple）+ 13_qa 归一化 Real⊆Regular 断言（2,261/2,261 通过）；两历史 TTF 未重建。
-3. `31 --check-release`、97 扩展扫描、14_package 注记、13_qa `--work`、确定性 zip、12 入口线程约束、生成/回填原子写+排序、训练 ckpt meta+`--log`、E39/E40 证据脚本、单一混合生成驱动均已落地。
+3. 上述工具均已落地；2026-11-30 自审计发现并修复 F1–F4（109 expected rows、31 逐项输出、AGENTS 流程、DATA/PROJECT_STATE 旧表述），见 `audit/r01/SELF-AUDIT-2026-11-30.md`。
 3. 只读复核 A/B/C 数据口径、M2-B 训练对象与 evaluator/test 污染，形成 `EVAL-CONTRACT`/D1/D2 计划草案（未写仓）。
 
 ## 2. 待办
