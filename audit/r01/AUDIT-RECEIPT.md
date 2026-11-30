@@ -20,7 +20,7 @@ python3 scripts/check_handover.py --projects guangeti
 ```
 
 - **yiAgent 状态**：只读使用；`git status --short` 为空，HEAD 仍为 `051b0fca…`（未改 yiAgent）。
-- **commit 列表（`174692c..b0158ca`，20 个）**：
+- **commit 列表（`174692c..c2cef7a`，23 个；本回执自身为最后提交，见 `git log -1`）**：
 
 ```text
 278a078 docs(repo): 补齐治理入口与版本源
@@ -43,6 +43,9 @@ c10a65f fix(repro): 生成原子写与检查点元数据
 b59c32e docs(audit): 回执登记生成驱动与 X-33 闭环
 d2ab512 fix(audit): 自审计修复驱动计数与门禁输出
 b0158ca docs(audit): 登记 W1 自审计报告
+4ce6c25 docs(handover): 记录回执交付状态
+292b105 docs(audit): 回执补交付说明与完整 commit 列表
+c2cef7a owner: 提交 16 个既有文件（历史文档，非 W1）
 ```
 
 - **自审计报告**：`guangeti/audit/r01/SELF-AUDIT-2026-11-30.md`（发现并修复 F1–F4；F1 是会导致 109 全量生成错误中止的真实缺陷）。
