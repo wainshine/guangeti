@@ -209,6 +209,7 @@ def main():
                     help="release checkpoint; see data/release-c.json")
     ap.add_argument("--rel-width", default=str(WB / "stroke_rel_width.npy"))
     ap.add_argument("--out", default=str(WB / "generated_gan.jsonl"))
+    ap.add_argument("--fallback-json", default=str(WB / "gan_fallback.json"))
     ap.add_argument("--res", type=int, default=512)
     ap.add_argument("--gan-res", type=int, default=256, help="must equal the training resolution")
     ap.add_argument("--threshold", type=float, default=0.30,
@@ -385,7 +386,7 @@ def main():
             done += 1
             if done % 10 == 0:
                 print(f"  chunks {done}/{len(tasks)}", flush=True)
-    (wd / "gan_fallback.json").write_text(json.dumps(fb, ensure_ascii=False))
+    Path(args.fallback_json).write_text(json.dumps(fb, ensure_ascii=False))
     print(f"done {sum(1 for _ in open(args.out))} of {len(chars)}; fallback {len(fb)}", flush=True)
 
 

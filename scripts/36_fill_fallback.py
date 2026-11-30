@@ -12,6 +12,7 @@ from importlib.util import module_from_spec, spec_from_file_location
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+from atomic_jsonl import atomic_append_lines  # noqa: E402
 import brush_lib as B  # noqa: E402
 from generate_lib import render_base, ribbon_scale, raster_to_em  # noqa: E402
 from glyphvec import trace, normalize_to_base  # noqa: E402
@@ -26,12 +27,14 @@ def main():
     for line in open(out):
         have.add(json.loads(line)["char"])
     todo = [c for c in fb if c not in have]
+    old_n = sum(1 for _ in open(out))
     print(f"fallback {len(fb)}, still missing {len(todo)}")
     if not todo:
         return
     font = ImageFont.truetype(str(ROOT / "data" / "base" / "LXGWWenKai-Regular.ttf"), S)
     rel = np.load(ROOT / "work" / "stroke_rel_width.npy")
-    with open(out, "a") as fh:
+    written = 0
+    with atomic_append_lines(out) as fh:
         for i, ch in enumerate(todo):
             wm = render_base(font, ch, S) > 127
             fr = B.glyph_frames(wm, S)
@@ -48,9 +51,13 @@ def main():
             em = normalize_to_base(em, ch, blend=1.0, min_scale=0.8, max_scale=1.25)
             fh.write(json.dumps({"char": ch, "contours": em, "src": "base"},
                                 ensure_ascii=False) + "\n")
+            written += 1
             if i % 200 == 0:
                 print(f"  {i}/{len(todo)}", flush=True)
-    print("done; total lines", sum(1 for _ in open(out)))
+    total = sum(1 for _ in open(out))
+    if total != old_n + written:
+        raise SystemExit(f"ABORT: appended {written} rows but file grew by {total - old_n}")
+    print("done; total lines", total)
 
 
 if __name__ == "__main__":

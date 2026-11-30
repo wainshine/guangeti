@@ -37,3 +37,30 @@ def atomic_lines(path, expected: int | None = None):
         finally:
             tmp.unlink(missing_ok=True)
         raise
+
+
+@contextmanager
+def atomic_append_lines(path):
+    """Append to `path` without truncating the existing file on failure.
+
+    The fill_fallback scripts append ribbons to an already-written generation; the old
+    `open(path, "a")` left a half-appended file if a trace failed mid-way.  Copy the
+    current file to `<path>.tmp`, append to the copy, then `os.replace`.
+    """
+    import shutil
+
+    dst = Path(path)
+    tmp = dst.with_name(dst.name + ".tmp")
+    with dst.open("rb") as src, tmp.open("wb") as out:
+        shutil.copyfileobj(src, out)
+    fh = tmp.open("a", encoding="utf-8")
+    try:
+        yield fh
+        fh.close()
+        os.replace(tmp, dst)
+    except BaseException:
+        try:
+            fh.close()
+        finally:
+            tmp.unlink(missing_ok=True)
+        raise

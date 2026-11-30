@@ -14,6 +14,7 @@ import argparse
 import hashlib
 import json
 import subprocess
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -203,6 +204,22 @@ def _set_threads_for_training() -> None:
         pass
 
 
+class _Tee:
+    """Duplicate writes to stdout and a log file (P1-22: long runs must leave a log)."""
+
+    def __init__(self, *streams):
+        self.streams = streams
+
+    def write(self, text):
+        for st in self.streams:
+            st.write(text)
+        return len(text)
+
+    def flush(self):
+        for st in self.streams:
+            st.flush()
+
+
 def main():
     _set_threads_for_training()
     ap = argparse.ArgumentParser()
@@ -227,12 +244,21 @@ def main():
     ap.add_argument("--aug", action="store_true", help="rotate/shift/scale jitter on X and Y")
     ap.add_argument("--patchgan", action="store_true",
                     help="70x70 PatchGAN (conditioned on the input) instead of the global FC head")
+    ap.add_argument("--log", default="",
+                    help="append stdout/stderr to this log file (e.g. work/logs/train_<tag>.log)")
     ap.add_argument("--resume", default="",
                     help="continue training from a checkpoint (loads G/D and the epoch "
                          "counter; Adam state is not stored, so a short transient is normal). "
                          "The character-level split is deterministic, so the same val "
                          "characters are held out")
     args = ap.parse_args()
+    _log_fh = None
+    _orig_stdout = sys.stdout
+    if args.log:
+        Path(args.log).parent.mkdir(parents=True, exist_ok=True)
+        _log_fh = open(args.log, "a", encoding="utf-8")
+        sys.stdout = _Tee(sys.stdout, _log_fh)
+        print(f"log -> {args.log}", flush=True)
 
     dev = "mps" if torch.backends.mps.is_available() else "cpu"
     d = np.load(args.data, allow_pickle=True)
@@ -388,6 +414,10 @@ def main():
             torch.save({"G": G.state_dict(), "D": D.state_dict(), "epoch": ep + 1,
                         "best_dice": best_dice, "meta": _meta}, ck / f"{tag}_best.pt")
     print("done", flush=True)
+    if _log_fh is not None:
+        sys.stdout.flush()
+        sys.stdout = _orig_stdout
+        _log_fh.close()
 
 
 if __name__ == "__main__":

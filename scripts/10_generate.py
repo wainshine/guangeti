@@ -427,6 +427,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", default=str(ROOT / "work" / "style_unet.pt"))
     ap.add_argument("--out", default=str(ROOT / "work" / "generated.jsonl"))
+    ap.add_argument("--fallback-json", default=str(ROOT / "work" / "gan_fallback.json"),
+                    help="where to record chars that skipped the GAN path")
     ap.add_argument("--ckpt-hardtail", default="",
                     help="secondary checkpoint tried when the primary fails the guard (hybrid)")
     ap.add_argument("--method", choices=["model", "brush", "field", "ribbon", "gan_gated", "gan"],
@@ -519,7 +521,7 @@ def main():
                 done += 1
                 if done % 20 == 0:
                     print(f"  chunks {done}/{len(tasks)}", flush=True)
-        (ROOT / "work" / "gan_fallback.json").write_text(json.dumps(fb, ensure_ascii=False))
+        Path(args.fallback_json).write_text(json.dumps(fb, ensure_ascii=False))
         print(f"done {sum(1 for _ in open(args.out))} of {len(chars)}; fallback {len(fb)}", flush=True)
         return
 
