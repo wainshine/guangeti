@@ -11,8 +11,8 @@
 |---|---|---|
 | 派发单问题总数 | 35 | P0 4 + P1 23 + P2 7 + P3 1；另 E-P1-03 已消项 |
 | 已闭环 | 20 | P2 7 项 + P1 12 项（X-15/16/17/18/20/23/25/26/27/28/34/35）+ P0 1 项（X-14） |
-| 部分完成 | 13 | P0 3 项（X-11/X-12/X-13）+ P1 10 项；卡点/重建/C 线见第 2、4 节 |
-| 未整改 | 2 | P1 1 项（X-21 E39/E40 证据）+ P3 1 项 |
+| 部分完成 | 14 | P0 3 项（X-11/X-12/X-13）+ P1 11 项；卡点/重建/C 线见第 2、4 节 |
+| 未整改 | 1 | P3 1 项（M-P3-dirty） |
 | 申请豁免 | 0 | 无；P3 脏树需业主裁决 |
 
 一句话结论：P2 入口文件与 P0/P1 中可文档闭环的项已落地并提交；P0-2/P0-1 的代码/重建部分、P1 门禁脚本与可复现性属“代码批”，未获批准前不做；P3 既有脏树保持原样。
@@ -42,7 +42,7 @@ e09e75b docs(release): 补发布签核步骤与包内快照勘误
 | X-18 | P1 | ERRATA E8 已更新；97 扫描补 OFL.txt/LICENSE/release*/OFL.txt | `docs/ERRATA.md`；`scripts/97_check_terms.py` | e09e75b; ac53146 | `python3 scripts/97_check_terms.py` | `TERMS OK`，许可文件已纳入扫描 | 已闭环 |
 | X-19 | P1 | DATA.md §5.1 新增根目录 25 个 zip 全量表（哈希/大小/日期）；登记 3 个“账本有记录、制品缺失”；§5.2 复现边界 | `docs/DATA.md` | 47fd900 | `python3 - <<'PY'`（见第 3 节 X-19） | 25 行表；B 线历史 zip 台账未改（`DATA-B.md` 既有未提交改动，保持不动） | 部分完成（B 段与自动核对脚本未做） |
 | X-20 | P1 | 核对同字地板已落盘并修正文档 | 未改（核对） | — | `python3 -c "import json;d=json.load(open('work/chamfer_floor.json'));print(d['median'],d['ci95_bootstrap'],d['gan_clean617']['median'])"` | `5.422 [5.281,5.604] 6.126`；ERRATA E9 已撤回 5.16/5.92/15% | 已闭环 |
-| X-21 | P1 | 未做：E39/E40 指标落盘与混合生成固化为脚本 | — | — | — | 文件不存在（`work/e39_e40_metrics.json`） | 未整改（代码批 C3） |
+| X-21 | P1 | 新增 108_e39_e40_metrics.py：从 v163/v164 复算 E39/E40 构成、集合差、provenance 586 对账，重建 guard_log | `scripts/108_e39_e40_metrics.py`；`work/e39_e40_metrics.json`；`work/guard_log.jsonl` | 81b0a91 | `python3 scripts/108_e39_e40_metrics.py` | exit 0；E39 1,527（7.90%）、E40 728 救回/799 回退、raw−prov=586；规则违反 0 | 部分完成（原始 guard 原因码未持久化，guard_log 为状态重建；混合生成固化脚本未做） |
 | X-22 | P1 | PROJECT_STATE 增“文档状态”说明、§8.0 当前未决 / §8.1 历史分区；B5 再更新 §0 快速开始、§4 流水线、§6 方案表、§7.3 三线缺陷指针 | `docs/PROJECT_STATE.md` | 47fd900; b8e8582 | `grep -n "8.0 当前未决\|## 6. 为什么合成字" docs/PROJECT_STATE.md` | 当前状态段已与 2026-11-30 对齐；§12–§20 标历史 | 部分完成（仍非全文重写，方法演进史/历史档案未三分） |
 | X-23 | P1 | 核对 README 已为 v1.7.3/2,261/6.13/4.1%，无 0.549/5.92/5.16/21,036/“去色”旧口径 | 未改（核对） | — | `grep -nE "0.549\|5\\.92\|5\\.16\|21,036\|去色" README.md` | 无命中；README 头部与字库构成为当前值 | 已闭环 |
 | X-24 | P1 | DATA/GLOSSARY/CONVENTIONS/method 对齐：method 2,292→2,261、C ribbon 1,313/1,899、97 状态、DATAB/C 指针；CONVENTIONS 标历史快照 | `docs/DATA.md`；`docs/GLOSSARY.md`；`docs/CONVENTIONS.md`；`docs/method.md` | 47fd900 | `grep -n "1,675 提到万级" docs/method.md`；`grep -n "1,899" docs/GLOSSARY.md docs/CONVENTIONS.md` | 旧口径已改；CONVENTIONS 顶部标“历史迁移记录” | 部分完成（DATA-B/C 正文既有未提交改动，未触碰） |
@@ -151,9 +151,9 @@ Real (scanned) glyphs ... Ming-dynasty manuscript
 | X-11 | 部分完成 | 业主未选修复方案；代码/重建未做 | 业主决策后代码批 | 否 |
 | X-12 | 部分完成 | 需统一生成驱动/重跑全链，属重建 | 代码批 C3，需授权 | 否 |
 | X-13 | 部分完成 | `work-c/real_rejected.jsonl` 属业务数据 | C 线会话 | 否 |
-| X-19/X-22/X-24/X-29/X-30/X-31/X-32/X-33/X-36 | 部分完成 | 剩余部分为 B/C 脏文档、C 线执行、owner 裁决、fill_fallback/日志/排序 | 业主先处理脏树 / C 线 / 后续代码批 | 否 |
+| X-19/X-21/X-22/X-24/X-29/X-30/X-31/X-32/X-33/X-36 | 部分完成 | 剩余为 B/C 脏文档、C 线执行、owner 裁决、原始 guard 原因码/排序 | 业主先处理脏树 / C 线 / 后续代码批 | 否 |
 | E-P1-02 | 部分完成 | 存量 20 个 tag 需业主判定 | 业主 | 否 |
-| X-21 | 未整改 | E39/E40 指标与混合生成证据需从现有数据重新生成 | 代码批（需数据落盘） | 否 |
+| X-21 | 部分完成 | 历史 guard 原因码/混合生成固化为脚本未做 | 另立小任务 | 否 |
 | M-P3-dirty | 未整改 | 开工前既存 8+8 文件，来源非本会话 | 业主裁决 | 否 |
 
 ## 5. 残留风险与说明
