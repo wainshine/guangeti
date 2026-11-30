@@ -174,6 +174,9 @@ python3 scripts/98_style_sheet.py --line A             # 4.6 来源分层图（�
 cd release && zip -q -r ../GuanGeKai-vX.Y.Z.zip . && cd ..    # 5. 出 zip
 shasum -a 256 build/*.ttf GuanGeKai-vX.Y.Z.zip                # 6. 同步校验和到 DATA.md / PROJECT_STATE.md
 python3 scripts/97_check_terms.py                            # 7. 术语检查（必须 TERMS OK；标准见 docs/GLOSSARY.md）
+# 8. 签核：门禁全过 → 所有者签字（signed_by / 日期 / commit）→ 才允许打 tag/发布
+#    tag 规范：<product>-vX.Y.Z（annotated），产物与 zip 哈希进 data/release-*.json
+#    存量 20 个 tag 的签字/豁免由所有者一次性判定，见 audit/r01/AUDIT-RECEIPT.md E-P1-02
 ```
 
 **发布前必须核对三个数字**（任何一项不对就停下）：

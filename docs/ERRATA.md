@@ -36,26 +36,28 @@
 - v1.6.5 二进制**不重建**（重建会改 TTF 哈希、连带 `release/SHA256SUMS` 与 `83_verify_ab_c.py` 的基线）；
 - `97_check_terms.py` 对 `build/*.ttf` 加白名单，输出里单列「已知遗留」。
 
-## E3. 包内 README 停留在发布时措辞
+## E3. 包内 README 停留在发布时措辞（历史快照；当前包已对齐）
 
-三个发布包的 `README.md` 仍是「刻本」措辞（它们是发布时的快照）：
+**事实（2026-11-30 复核）**：`release/`、`release-b/`、`release-c/` 在 2026-11-15 重打包，
+包内 `README.md` 已分别是 **A v1.7.3 / B v1.2.5 / C v1.4.0**（`release/README.md` 头部、
+`release-b/README.md:17`、`release-c/README.md:18`），不再是旧快照。
 
-```
-release/README.md     v1.6.5
-release-b/README.md   v1.2.1
-release-c/README.md   v1.0.1（2026-10-28 联合发版时已重打包，本条不再适用）
-```
+**历史**：更早的包（`release/README.md` v1.6.5、`release-b/README.md` v1.2.1、
+`release-c/README.md` v1.0.1）是发布时快照，按“不重新发版”原则未改；C v1.0.1 在 2026-10-28
+三线联合发版时重打包，drift 已解除。
 
-**决定**：A/B 不重新发版，包内为历史快照；**C 线例外**——v1.0.1 在 2026-10-28 三线联合发版时重打包
-（字体未变，README 已按当前 `README-C.md` 更新），C 的 drift 解除。`docs/DATA.md`、`DATA-B.md`
-记 drift；`83_verify_ab_c.py` 的 A/B zip 哈希视为发布快照，不随文档变动。
+**决定**：已发布包不重打包改写；`83_verify_ab_c.py` 的 zip 哈希视为发布快照，不随文档变动。
+包内 README 是根 README 的副本，**相对链接在包内可能失效**（例如指向 `docs/` 的链接）；
+下一版 `14_package.py` 应剥离/改写相对链接，或在包内 README 顶部注明“本包只含字体与许可，
+文档链接请回仓库查看”（P1-13，代码批）。
 
 ## E4. `release*/specimen.png` 与 `book-vs-font*.png` 带旧措辞
 
 这些图里印着「明代《四書白文》刻本」，且都在 `release*/SHA256SUMS` 内。
 
 - 仓库里的 `docs/images/specimen.png` 可重出（生成器 `scripts/12_specimen.py` 已改）；
-- 包内旧图**不动**，与 E3 同性质（C 线的 `specimen-c.png` / `book-vs-font-c.jpg` 图注本就写「重寫本」，不在本条）；
+- 包内旧图**不动**（`release/book-vs-font.png` 2026-10-26、`release-b/book-vs-font-b.jpg` 2026-10-27、
+  `release-c/book-vs-font-c.jpg` 2026-10-29；C 图注本就写「重寫本」，不在本条）；
 - 若要整包更新，需一次正式发版（改哈希、改 `83`、改 DATA），不在本轮范围。
 
 ## E5. A 线红像素比例（旧数字更正过一次，这次改成分布）
