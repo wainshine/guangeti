@@ -18,6 +18,7 @@ import numpy as np
 from PIL import ImageFont
 
 sys.path.insert(0, str(Path(__file__).parent))
+from atomic_jsonl import atomic_lines  # noqa: E402
 from glyphvec import normalize_to_base, trace  # noqa: E402
 from generate_lib import UNet, render_base, raster_to_em  # noqa: E402
 
@@ -498,7 +499,7 @@ def main():
                  for i in range(0, len(chars), step)]
         fb = []
         done = 0
-        with ctx.Pool(args.workers) as pool, open(args.out, "w") as fh:
+        with ctx.Pool(args.workers) as pool, atomic_lines(args.out, expected=len(chars)) as fh:
             for lo, rows in pool.imap_unordered(gan_chunk, tasks):
                 for ch, g, tag, ok in rows:
                     guard_failed = not ok
@@ -533,7 +534,7 @@ def main():
                   args.method) for i in range(0, len(chars), step)]
         done = 0
         results = {}
-        with ctx.Pool(args.workers) as pool, open(args.out, "w") as fh:
+        with ctx.Pool(args.workers) as pool, atomic_lines(args.out, expected=len(chars)) as fh:
             for lo, rows in pool.imap_unordered(gen_chunk, tasks):
                 results[lo] = rows
                 while results and next(iter(sorted(results))) == min(results):
@@ -564,7 +565,7 @@ def main():
             results.extend(r)
     order = {c: i for i, c in enumerate(chars)}
     results.sort(key=lambda x: order[x[0]])
-    with open(args.out, "w") as f:
+    with atomic_lines(args.out, expected=n) as f:
         for ch, em, src in results:
             f.write(json.dumps({"char": ch, "contours": em, "src": src}, ensure_ascii=False) + "\n")
     print("done", len(results), "of", n)

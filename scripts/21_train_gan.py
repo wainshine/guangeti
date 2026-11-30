@@ -11,8 +11,11 @@ Category embedding is dropped: we train a single font, so it carries no informat
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import subprocess
 import time
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +27,23 @@ from torch.utils.data import DataLoader, Dataset
 
 ROOT = Path(__file__).resolve().parents[1]
 S = 256
+
+
+def _sha256_file(path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _git_head() -> str:
+    try:
+        out = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+                             capture_output=True, text=True, timeout=10)
+        return out.stdout.strip() if out.returncode == 0 else "unavailable"
+    except Exception:
+        return "unavailable"
 
 
 def conv_bn(in_c, out_c, stride=2, bn=True, k=5):
@@ -252,6 +272,21 @@ def main():
         "n_train_pairs": int(len(tr)), "n_val_pairs": int(len(val)),
     }, ensure_ascii=False))
     print(f"split -> {split_path.name} (val {len(val_chars)} chars)", flush=True)
+    # P1-22 / W1 X-36: make the checkpoint self-describing.  Loaders read only "G"/"D",
+    # so extra keys are backward compatible.  Data/split/script hashes plus argv let an
+    # auditor reproduce the run without relying on an external log.
+    _meta = {
+        "args": vars(args),
+        "data": {"path": str(args.data), "sha256": _sha256_file(args.data)},
+        "val": ({"path": str(val_path), "sha256": _sha256_file(val_path)}
+                if val_path and Path(val_path).is_file() else {"path": str(val_path)}),
+        "split": {"path": str(split_path), "sha256": _sha256_file(split_path)},
+        "script": {"path": str(Path(__file__).resolve()),
+                   "sha256": _sha256_file(Path(__file__).resolve())},
+        "git_head": _git_head(),
+        "started_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "device": str(dev),
+    }
 
     G = Generator().to(dev)
     D = (PatchDiscriminator() if args.patchgan else Discriminator()).to(dev)
@@ -339,19 +374,19 @@ def main():
             G.train()
         print(msg, flush=True)
         torch.save({"G": G.state_dict(), "D": D.state_dict(), "epoch": ep + 1,
-                    "best_dice": best_dice}, args.out)
+                    "best_dice": best_dice, "meta": _meta}, args.out)
         # Periodic snapshot: a 6-hour run must never leave only its last epoch behind.
         ck = Path(args.ckpt_dir)
         ck.mkdir(parents=True, exist_ok=True)
         tag = Path(args.out).stem
         if (ep + 1) % args.save_every == 0 or ep + 1 == args.epochs:
             torch.save({"G": G.state_dict(), "D": D.state_dict(), "epoch": ep + 1,
-                        "best_dice": best_dice}, ck / f"{tag}_ep{ep+1:03d}.pt")
+                        "best_dice": best_dice, "meta": _meta}, ck / f"{tag}_ep{ep+1:03d}.pt")
             print(f"  snapshot -> {ck.name}/{tag}_ep{ep+1:03d}.pt", flush=True)
         if val_dice is not None and val_dice > best_dice:
             best_dice = val_dice
             torch.save({"G": G.state_dict(), "D": D.state_dict(), "epoch": ep + 1,
-                        "best_dice": best_dice}, ck / f"{tag}_best.pt")
+                        "best_dice": best_dice, "meta": _meta}, ck / f"{tag}_best.pt")
     print("done", flush=True)
 
 

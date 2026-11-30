@@ -23,6 +23,8 @@
 - 发布流程改为确定性 zip（`zip -X` + 显式排序）、`95 --check` 硬核对，`13_qa` 支持 `--work`（W1 X-28；影响：发布可复现；验证：`95_compare_lines.py --check`）
 - `31_ckpt_manifest.py` 新增 `--check-release` 只读硬闸；`14_package.py` 包内 README 加“发布快照”注记（W1 X-17/X-27；影响：发布门禁/包内说明；验证：`31 --check-release`）
 - 12 个多进程入口补线程 env（`OMP/MKL/OPENBLAS=1`）与 `--workers choices 1..8`（W1 X-32；影响：并发上限；验证：`py_compile`）
+- 生成脚本 `10/60/77` 改为临时文件+原子替换并断言行数，新增 `scripts/atomic_jsonl.py`（W1 X-33；影响：生成失败不再毁旧产物；验证：helper 单测 + `py_compile`）
+- 训练检查点写入 `meta`（argv/data/split/script sha256、git head、device、时间）（W1 X-36；影响：可追溯性；验证：1-step 训练落 `/tmp` 并读回 meta）
 - `docs/DATA.md` 补 A 线全版本 zip 校验和表与 P0-1 复现边界（W1 X-12/X-19；影响：发布台账；验证：`shasum -a 256`）
 - 文档地图登记现有 docs 状态，区分现行/历史/废弃（W1 M-P2-2；影响：文档检索；验证：`docs/README.md` 自检）
 

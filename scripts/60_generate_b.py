@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from glyphvec import normalize_to_base, trace  # noqa: E402
 from shiji_page import repair_counters  # noqa: E402
 from generate_lib import raster_to_em, render_base, ribbon_scale_b  # noqa: E402
+from atomic_jsonl import atomic_lines  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 WB = ROOT / "work-b"
@@ -269,7 +270,7 @@ def main():
     tasks = [(i, min(i + step, len(chars)), chars, str(BASE_FONT), S2)
              for i in range(0, len(chars), step)]
     fb, done = [], 0
-    with ctx.Pool(args.workers) as pool, open(args.out, "w") as fh:
+    with ctx.Pool(args.workers) as pool, atomic_lines(args.out, expected=len(chars)) as fh:
         for lo, rows in pool.imap_unordered(fn, tasks):
             for ch, g, tag, ok in rows:
                 if not ok:

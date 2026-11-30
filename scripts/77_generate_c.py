@@ -30,6 +30,7 @@ from glyphvec import (adjust_mask_area, base_bounds, contour_bounds, denoise_mas
 from shiji_page import repair_counters  # noqa: E402
 import brush_lib as B  # noqa: E402
 from generate_lib import raster_to_em, render_base, ribbon_scale_c  # noqa: E402
+from atomic_jsonl import atomic_lines  # noqa: E402
 
 try:
     from opencc import OpenCC
@@ -326,7 +327,7 @@ def main():
         scale = float(np.clip(ribbon_scale_c(float(wm256.sum())) * 1.1, 0.3, 1.2))
         return B.render_ribbon(fr, scale=scale, dips=w, end_skew=0.9, taper=0.2,
                                size=S2, ss=2)
-    with ctx.Pool(args.workers) as pool, open(args.out, "w") as fh:
+    with ctx.Pool(args.workers) as pool, atomic_lines(args.out, expected=len(chars)) as fh:
         for lo, rows in pool.imap_unordered(fn, tasks):
             for ch, g, tag, ok in rows:
                 if not ok:
