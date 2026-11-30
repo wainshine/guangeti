@@ -43,6 +43,8 @@ def main() -> None:
     ap.add_argument("--release-json", default=str(ROOT / "data" / "release-a.json"))
     ap.add_argument("--out", default=str(ROOT / "work" / "generated_release.jsonl"))
     ap.add_argument("--fallback-json", default=str(ROOT / "work" / "gan_fallback_release.json"))
+    ap.add_argument("--chosen", default=str(ROOT / "work" / "chosen.jsonl"))
+    ap.add_argument("--real-single", default=str(ROOT / "work" / "qa" / "real_single.jsonl"))
     ap.add_argument("--workers", type=int, default=8, choices=range(1, 9))
     ap.add_argument("--limit", type=int, default=0, help="debug: only first N chars")
     ap.add_argument("--confirm", action="store_true", help="actually run (default: dry run)")
@@ -69,6 +71,20 @@ def main() -> None:
         got = sha256(path)
         if want and got != want:
             raise SystemExit(f"ABORT: {label} checkpoint sha256 {got[:16]} != recorded {want[:16]}")
+
+    # 10_generate excludes chars in chosen.jsonl (1,675) only; the 586 real_single
+    # glyphs are overridden later by 11_build_full, so the raw generation has
+    # 20,992 - 1,675 rows and the released synthetic count is 586 lower.
+    n_chosen = sum(1 for _ in open(args.chosen, encoding="utf-8"))
+    n_single = (sum(1 for _ in open(args.real_single, encoding="utf-8"))
+                if Path(args.real_single).is_file() else 0)
+    basic = int(rel.get("charset", {}).get("basic", 20992))
+    expected_rows = basic - n_chosen
+    expected_synthetic = counts.get("synthetic")
+    if expected_synthetic is not None and expected_rows - n_single != int(expected_synthetic):
+        raise SystemExit(
+            f"ABORT: expected_rows {expected_rows} - real_single {n_single} "
+            f"!= release synthetic {expected_synthetic}")
 
     out = Path(args.out)
     if out.exists() and not args.allow_overwrite:
@@ -97,7 +113,9 @@ def main() -> None:
         "checkpoints": {"primary": gen["primary_ckpt"], "hardtail": gen["hardtail_ckpt"]},
         "sha256_16": {"primary": sha256(ck_primary)[:16], "hardtail": sha256(ck_hard)[:16]},
         "op_point": {k: gen[k] for k in ("primary_threshold", "hardtail_threshold", "res", "simplify")},
-        "expected_synthetic": counts.get("synthetic"),
+        "expected_rows": expected_rows,
+        "expected_synthetic": expected_synthetic,
+        "real_single": n_single,
         "out": str(out),
         "fallback_json": args.fallback_json,
         "argv": cmd,
@@ -112,10 +130,11 @@ def main() -> None:
     if rc != 0:
         raise SystemExit(f"ABORT: 10_generate exit {rc}")
     n = sum(1 for _ in open(out, encoding="utf-8"))
-    expected = counts.get("synthetic")
-    if expected is not None and n != int(expected) and not args.limit:
-        raise SystemExit(f"ABORT: generated {n} rows, expected synthetic={expected}")
-    print(f"generated {n} rows -> {out} (expected synthetic={expected})")
+    if n != expected_rows and not args.limit:
+        raise SystemExit(f"ABORT: generated {n} rows, expected {expected_rows} "
+                         f"(basic {basic} - chosen {n_chosen})")
+    print(f"generated {n} rows -> {out} (expected rows={expected_rows}, "
+          f"released synthetic={expected_synthetic})")
 
 
 if __name__ == "__main__":

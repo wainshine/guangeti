@@ -32,6 +32,7 @@
 
 ### 修复
 
+- 自审计修复：109 驱动 expected rows 改为 20,992−chosen（19,317），并核对 release synthetic 18,731；31 --check-release 逐项 OK 输出；AGENTS/DATA/PROJECT_STATE 补 109/31 流程（自审计 F1–F4；验证：109 dry-run/limit=1、31 B/C gate）
 - 修复 Real/Regular 真字点结构差异的根因：`fontbuild.py` 将缓存起点归一为 tuple（X-11；影响：未来缓存构建；验证：`13_qa.py` outline match）
 - `13_qa.py` 新增 Real⊆Regular 归一化轮廓断言，缺字/真实轮廓变化即 ABORT（X-11；影响：A 线发布 QA；验证：`13_qa.py` 输出 `real-subset outline match 2261/2261`）
 - `97_check_terms.py` 扫描范围补 `OFL.txt`、`LICENSE`、`release*/OFL.txt`、`docs/REPORTS/*.md`（X-18/X-26；影响：许可/历史报告；验证：`97` 仍 `TERMS OK`）

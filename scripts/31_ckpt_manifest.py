@@ -103,16 +103,17 @@ def check_release(ck: Path, release_names: set[str], manifest_path: Path) -> int
             print(f"FAIL        release checkpoint not registered in manifest: {resolved}")
             ok = False
             continue
+        item_ok = True
         if it.get("kind") != "release":
             print(f"FAIL        {it.get('file')} kind={it.get('kind')}, expected release")
-            ok = False
+            ok = item_ok = False
         if it.get("status") != "ok":
             print(f"FAIL        {it.get('file')} status={it.get('status')}, expected ok")
-            ok = False
+            ok = item_ok = False
         if it.get("sha256_16") != disk_sha:
             print(f"FAIL        {it.get('file')} sha256_16={it.get('sha256_16')} != disk {disk_sha}")
-            ok = False
-        if ok:
+            ok = item_ok = False
+        if item_ok:
             print(f"OK          {it.get('file')} kind=release sha256_16={disk_sha}")
     print("RELEASE CKPT OK" if ok else "RELEASE CKPT FAILED")
     return 0 if ok else 1

@@ -174,7 +174,7 @@ d534e504d6aacb90d3ce07ae4f22d7d2bea4519280c64dde42424f8cf99e60f0  build/GuanGeKa
 因此：
 
 - 该行可用于复现字体装配与真字子集，不可用于从 PDF 全链复现发布字体的合成字；
-- 完整复现需统一生成驱动（显式主/补位/回退的 ckpt、阈值、res、simplify），属代码批，未完成前不宣称“全链可复现”；
+- 统一生成驱动已落地（`scripts/109_generate_release.py`：读 `release-a.json` 工作点、校验 ckpt sha、dry-run/confirm、行数核对）；**尚未全量重生成并核验历史 19,317 字**，因此仍不宣称“历史文件可逐字复现”；
 - 见到 `res 512` 的旧命令一律视为过时（当前发布工作点为 `res 256 / simplify 2.0`）。
 
 ---

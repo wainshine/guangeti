@@ -193,7 +193,7 @@ PDF ─①切字─► cells.jsonl + cells/*.png + masks/*.png
    `5733ca42…`（多 1 点/轮廓）；两个已发布 TTF 同字真字点结构不同。方案待所有者三选一，
    见 [ERRATA E12](ERRATA.md) 与 `audit/r01/AUDIT-RECEIPT.md`；代码修复/重建未做。
 2. **P0-1 合成字生成链不可逐字复现**：`data/release-a.json` 的 reproduce 行不含 `10_generate`；
-   19,317 字来自混合 `res/simplify/hardtail` 组合。文档已写复现边界，统一生成驱动属代码批。
+   19,317 字来自混合 `res/simplify/hardtail` 组合。文档已写复现边界；统一生成驱动已落地（`scripts/109`），全量重生成/哈希更新待 owner 批准。
 3. **评估与 test 口径**：clean617/clean629 已被反复用于 checkpoint/阈值选择，只能作 dev/regression；
    当前没有无偏 holdout。评估契约、evaluator v2、D1 100 字诊断、D2 单变量实验计划见
    `audit/M2-PLAN-v3.md`，待所有者确认后执行；不得把旧干净集再叫“test”。

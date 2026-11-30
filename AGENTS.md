@@ -157,13 +157,15 @@ M0 墨量校准（0.5h）→ M1 目标图去模糊（1h）→ M2 5 层 hinge 判
 改文档 / 改代码之后，**必须按这个顺序走完才算发布完成**：
 
 ```bash
+# 0. 合成字重生成（仅在换工作点/检查点时）：先 dry-run 看 109 的单一 argv，再 --confirm
+python3 scripts/109_generate_release.py --dry-run
 python3 scripts/07_build_real.py                     # 1. 真字子集（从 work/masks 重新描摹；发布路径）
 # 注：--reuse-contours 走 work/real_contours.jsonl 缓存，产出 5733ca42…，**不是发布字体**；
 #     发布 Real 为 retrace 路径的 bf278ab1…；缓存/重描摹点结构差 1 点/轮廓已记 ERRATA E12；
 #     根因已修（fontbuild.py 归一 tuple），13_qa 有归一化 Real⊆Regular 断言；历史制品未重建，
 #     下次发版重算 Real/Regular 哈希并更新 release-a.json/DATA；不得写“逐点全等”。
 # 发布口径的合成字不在这条命令里重生成：data/release-a.json 的 reproduce 不含 10_generate，
-# 19,317 个合成字来自混合 res/simplify/hardtail 组合，完整复现属未完成代码批（P0-1）。
+# 19,317 个合成字来自混合 res/simplify/hardtail 组合；109 驱动已落地，但历史文件尚未全量重生成（P0-1 部分闭环）。
 python3 scripts/11_build_full.py            # 2. 完整字体
 python3 scripts/13_extend_punct.py --line A --inplace   # 2.5 补 42 个标点/数字/空格（必须在 11 之后、14 之前）
 python3 scripts/13_qa.py --font build/GuanGeKai-Regular.ttf   # 3. 质检（应打印 real-subset ... OK 与 outline match）
@@ -175,6 +177,7 @@ python3 scripts/98_style_sheet.py --line A             # 4.6 来源分层图（�
 cd release && find . -type f | LC_ALL=C sort | zip -X -q ../GuanGeKai-vX.Y.Z.zip -@ && cd ..    # 5. 确定性 zip（-X 去时间戳，显式排序）
 shasum -a 256 build/*.ttf GuanGeKai-vX.Y.Z.zip                # 6. 同步校验和到 DATA.md / PROJECT_STATE.md
 python3 scripts/97_check_terms.py                            # 7. 术语检查（必须 TERMS OK；标准见 docs/GLOSSARY.md）
+python3 scripts/31_ckpt_manifest.py --check-release --release-file data/release_ckpts_a.json  # 8a. 发布检查点硬闸
 # 8. 签核：门禁全过 → 所有者签字（signed_by / 日期 / commit）→ 才允许打 tag/发布
 #    tag 规范：<product>-vX.Y.Z（annotated），产物与 zip 哈希进 data/release-*.json
 #    存量 20 个 tag 的签字/豁免由所有者一次性判定，见 audit/r01/AUDIT-RECEIPT.md E-P1-02
