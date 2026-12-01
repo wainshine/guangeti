@@ -14,6 +14,7 @@
 
 ### 新增
 
+- 新增 `tests/`（`punct_set`/`atomic_jsonl` 纯函数测试）与 `scripts/check.sh` 本地门禁（W2-TST-01；影响：TST-01/TST-14；验证：`bash scripts/check.sh` → 9 tests OK + TERMS OK）
 - 新增 `HANDOVER.md`、`CHANGELOG.md`、`CONTRACTS.md`、`DECISIONS.md`、`project.md`、`docs/README.md` 与三线 `VERSION*`（W1 派发单 M-P1-1/2/3、M-P2-1/2/5/6；影响：仓库入口与审计；验证：`check_handover.py`、`audit_projects.py`）
 - 新增 `audit/r01/AUDIT-RECEIPT.md`，逐条登记 W1 派发单问题状态（W1 派发单；影响：审计回执；验证：回执内命令）
 
