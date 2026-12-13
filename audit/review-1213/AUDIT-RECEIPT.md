@@ -324,16 +324,16 @@ PY
 
 ## 6. 验收记录
 
-**自检输出摘要**（`project_selfcheck.py --project guangeti --history --run-tests --json`，2026-12-14 03:17，dirty=false）：
+**自检输出摘要**（`project_selfcheck.py --project guangeti --history --run-tests --json`，head `0c34893`，dirty=false，2026-12-14 03:24）：
 
 ```text
-result=FAIL
+result=FAIL（head=0c34893 dirty=false）
 audit_projects   exit=0  issues=0 P0=0 P1=0 P2=0
 audit_evidence_dir exit=0  无 evidence/ 目录
 check_handover   exit=0  ✅ guangeti
 check_drift      exit=0  ✅ 未发现文档漂移
 check_secrets    exit=1  3 项风险（critical=1, high=1, medium=1；均为 .env）
-check_test_gate  exit=0  ✅ guangeti: bash scripts/check.sh → exit 0（9 tests）
+check_test_gate  exit=0  — guangeti: bash scripts/check.sh → exit 0（Ran 9 tests in 0.007s /  / OK）
 ```
 
 > `audit_projects` 的 `issues=0` 表示工作区 clean；`audit_evidence_dir` exit 0 表示 D-031 合规；`result=FAIL` 仍只因 `.env`（A-01）。
