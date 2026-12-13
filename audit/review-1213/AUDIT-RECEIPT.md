@@ -2,7 +2,7 @@
 
 > 回执ID：`RCPT-GGT-20261213-01`｜对应报告ID：`none`（业务仓自服务自审 L1，无治理侧 AUD 报告；**自审不替代 L2**）
 > 审计轮次：`review-1213`｜整改执行：`lead`（DSH 项目主会话，自审→自修→自验；未启用子智能体）｜回执提交：`2026-12-13`｜复验状态：**部分未通过**（A-01 P0 `.env` 未闭环）
-> 整改基线：`audit-baseline: 99518d5`（本轮自审对象 commit；上一轮回执 [audit/r02/AUDIT-RECEIPT.md](../r02/AUDIT-RECEIPT.md)）｜整改提交：`C1`（待回填；HEAD 以 `git log -1` 为准）
+> 整改基线：`audit-baseline: 99518d5`（本轮自审对象 commit；上一轮回执 [audit/r02/AUDIT-RECEIPT.md](../r02/AUDIT-RECEIPT.md)）｜整改提交：`58c4398`；回执回填提交为 HEAD（`git log -1`）
 > 自检：`python3 scripts/project_selfcheck.py --project guangeti --json` → `result=FAIL`，仅 `check_secrets` 失败（`.env`），其余 4 门 exit 0；`dirty=false`（A-09 已闭环）
 > 关联：[AGENTS](../../AGENTS.md)、[HANDOVER](../../HANDOVER.md)、[CONTRACTS](../../CONTRACTS.md)、[CHANGELOG](../../CHANGELOG.md)、[W2 回执](../r02/AUDIT-RECEIPT.md)
 
@@ -31,15 +31,15 @@
 | 问题ID | 等级 | 整改动作（改了什么） | 修改文件 | commit | 复现/验证命令 | 实际结果 | 自检结论 |
 |---|---|---|---|---|---|---|---|
 | A-01 | P0（D7） | 未整改：`.env` 含真实 key；仅只读核对未跟踪/无历史/已被 ignore，**未读取、未打印、未删除、未修改** | 无 | — | `git ls-files -- .env`；`git log --all --format=%h -- .env`；`git check-ignore -v .env`；`python3 ../yiAgent/scripts/check_secrets.py --path . --history` | 跟踪 0；历史 0；ignore `.gitignore:47:.env`；扫描 critical=1/high=1（`sk-…`，打码），无历史新增命中 | **未整改（业主轮换）** |
-| A-02 | P2（D1/D10） | HANDOVER 按模板补 `session-id`/`writer/until`/`下一步执行者`/`未提交改动明细`；`audit-round` 改 `review-1213`、`audit-baseline` 由报告路径改为 commit `99518d5`；刷新 HEAD/验证/待办/下一步；修正“3.”重复编号 | `HANDOVER.md` | C1（待回填） | `grep -nE "session-id\|writer/until\|audit-round\|audit-baseline\|未提交改动明细" HANDOVER.md`；`check_handover.py` | 第 5/6/8/24 行命中；`不合格 0` | 已闭环 |
-| A-03 | P2（D1） | AGENTS 顶部补 `HANDOVER.md` 必读指针；删除“当前计划见 PLAN-v1.5”与后文“PLAN-v1.5 为历史计划”的自相矛盾；当前阶段由 2026-11-30 W1 刷新到 2026-12-13 review-1213 | `AGENTS.md` | C1（待回填） | `grep -n "HANDOVER.md\|当前阶段\|当前计划见" AGENTS.md` | 第 5/114/148 行命中，语义一致 | 已闭环 |
-| A-04 | P2（D1） | 文档地图补 `audit/r02`、`audit/review-1213` 两行；AGENTS/CHANGELOG 日期刷到 2026-12-13；补 `PROMPT-SHIJI`/`PROMPT-YONGLE` 与 docs 根历史发布说明两行 | `docs/README.md` | C1（待回填） | `grep -n "r02\|review-1213\|PROMPT-SHIJI\|2026-12-13" docs/README.md`；`check_links.py` | 第 84/85/89 行命中；活文档断链 0 | 已闭环 |
-| A-05 | P3（D1） | 修正两处文档 claim 路径：`docs/DATA-B/C.md` → `docs/DATA-B.md` / `docs/DATA-C.md`；不存在的 `docs/RELEASE-v1.2.0-B.md` → `docs/releases/RELEASE-v1.2.1-B.md`（v1.2.0 变更并入该说明） | `docs/DATA.md`；`docs/EXPERIMENTS-B.md` | C1（待回填） | `python3 ../yiAgent/scripts/check_claims.py --root .` | 整改前 `错误 2`；整改后 `错误 0｜警告 0` | 已闭环 |
-| A-06 | P3（D1） | README 文档索引把 `docs/PLAN-v1.5.md` 从“想知道下一步的人”改为“**歷史**：M0–M3 已完成；當前計劃見 AGENTS”，与 AGENTS/文档地图口径一致 | `README.md` | C1（待回填） | `grep -n "PLAN-v1.5" README.md`；`97_check_terms.py` | 第 118 行改为歷史；`TERMS OK` | 已闭环 |
-| A-07 | P3（D8） | CHANGELOG 补记 `audit/r02/AUDIT-RECEIPT.md` 与 `audit/review-1213/AUDIT-RECEIPT.md`，并登记本轮 HANDOVER/AGENTS/文档地图/claim/门禁修正 | `CHANGELOG.md` | C1（待回填） | `grep -n "r02\|review-1213" CHANGELOG.md` | 第 20/21/35/44/45 行命中 | 已闭环 |
-| A-08 | P3（D3/D4） | `check_doc_numbers.py` 的 A/B zip 哈希基准原为 v1.7.2/v1.2.4 旧值却标 `release-a/b.json`；改为从 `data/release-*.json` 派生，消除副本漂移 | `audit/tools/check_doc_numbers.py` | C1（待回填） | `grep -n "A zip\|B zip\|C zip" audit/tools/check_doc_numbers.py`；`bash scripts/check.sh` | 第 122–124 行均为 `vals[...]` 派生；`DOC NUMBERS OK`、`GATE OK` | 已闭环 |
-| A-09 | P3（D8/D10） | 按业主 2026-12-13 澄清（只禁 `pull`/`push`、不禁止本地 commit）提交本轮整改；作者 `yiAgent`，body 带问题ID与 GIT-14 trailer，不 push | 9 个路径（8 改 + 回执） | C1（待回填） | `git status --short`；`git log -1 --format='%an%n%B'` | 工作区 clean；author `yiAgent`；`AI-Harness`/`AI-Model` trailer 齐全 | 已闭环 |
-| A-10 | P2（D10） | AGENTS 硬规则原写“不要执行任何 git 写操作”，与业主澄清（只禁 pull/push）不一致；改为只禁 `pull`/`push`/`reset`/`checkout`，授权整改/编码会话按 GIT-14 本地 commit | `AGENTS.md` | C1（待回填） | `grep -n "git 操作" AGENTS.md`；`git log -1` | 第 13–14 行为新规则；提交身份/ trailer 合规 | 已闭环 |
+| A-02 | P2（D1/D10） | HANDOVER 按模板补 `session-id`/`writer/until`/`下一步执行者`/`未提交改动明细`；`audit-round` 改 `review-1213`、`audit-baseline` 由报告路径改为 commit `99518d5`；刷新 HEAD/验证/待办/下一步；修正“3.”重复编号 | `HANDOVER.md` | 58c4398 | `grep -nE "session-id\|writer/until\|audit-round\|audit-baseline\|未提交改动明细" HANDOVER.md`；`check_handover.py` | 第 5/6/8/24 行命中；`不合格 0` | 已闭环 |
+| A-03 | P2（D1） | AGENTS 顶部补 `HANDOVER.md` 必读指针；删除“当前计划见 PLAN-v1.5”与后文“PLAN-v1.5 为历史计划”的自相矛盾；当前阶段由 2026-11-30 W1 刷新到 2026-12-13 review-1213 | `AGENTS.md` | 58c4398 | `grep -n "HANDOVER.md\|当前阶段\|当前计划见" AGENTS.md` | 第 5/114/148 行命中，语义一致 | 已闭环 |
+| A-04 | P2（D1） | 文档地图补 `audit/r02`、`audit/review-1213` 两行；AGENTS/CHANGELOG 日期刷到 2026-12-13；补 `PROMPT-SHIJI`/`PROMPT-YONGLE` 与 docs 根历史发布说明两行 | `docs/README.md` | 58c4398 | `grep -n "r02\|review-1213\|PROMPT-SHIJI\|2026-12-13" docs/README.md`；`check_links.py` | 第 84/85/89 行命中；活文档断链 0 | 已闭环 |
+| A-05 | P3（D1） | 修正两处文档 claim 路径：`docs/DATA-B/C.md` → `docs/DATA-B.md` / `docs/DATA-C.md`；不存在的 `docs/RELEASE-v1.2.0-B.md` → `docs/releases/RELEASE-v1.2.1-B.md`（v1.2.0 变更并入该说明） | `docs/DATA.md`；`docs/EXPERIMENTS-B.md` | 58c4398 | `python3 ../yiAgent/scripts/check_claims.py --root .` | 整改前 `错误 2`；整改后 `错误 0｜警告 0` | 已闭环 |
+| A-06 | P3（D1） | README 文档索引把 `docs/PLAN-v1.5.md` 从“想知道下一步的人”改为“**歷史**：M0–M3 已完成；當前計劃見 AGENTS”，与 AGENTS/文档地图口径一致 | `README.md` | 58c4398 | `grep -n "PLAN-v1.5" README.md`；`97_check_terms.py` | 第 118 行改为歷史；`TERMS OK` | 已闭环 |
+| A-07 | P3（D8） | CHANGELOG 补记 `audit/r02/AUDIT-RECEIPT.md` 与 `audit/review-1213/AUDIT-RECEIPT.md`，并登记本轮 HANDOVER/AGENTS/文档地图/claim/门禁修正 | `CHANGELOG.md` | 58c4398 | `grep -n "r02\|review-1213" CHANGELOG.md` | 第 20/21/35/44/45 行命中 | 已闭环 |
+| A-08 | P3（D3/D4） | `check_doc_numbers.py` 的 A/B zip 哈希基准原为 v1.7.2/v1.2.4 旧值却标 `release-a/b.json`；改为从 `data/release-*.json` 派生，消除副本漂移 | `audit/tools/check_doc_numbers.py` | 58c4398 | `grep -n "A zip\|B zip\|C zip" audit/tools/check_doc_numbers.py`；`bash scripts/check.sh` | 第 122–124 行均为 `vals[...]` 派生；`DOC NUMBERS OK`、`GATE OK` | 已闭环 |
+| A-09 | P3（D8/D10） | 按业主 2026-12-13 澄清（只禁 `pull`/`push`、不禁止本地 commit）提交本轮整改；作者 `yiAgent`，body 带问题ID与 GIT-14 trailer，不 push | 9 个路径（8 改 + 回执） | 58c4398 | `git status --short`；`git show -s --format='%an%n%B' 58c4398` | 工作区 clean；author `yiAgent`；`AI-Harness`/`AI-Model` trailer 齐全 | 已闭环 |
+| A-10 | P2（D10） | AGENTS 硬规则原写“不要执行任何 git 写操作”，与业主澄清（只禁 pull/push）不一致；改为只禁 `pull`/`push`/`reset`/`checkout`，授权整改/编码会话按 GIT-14 本地 commit | `AGENTS.md` | 58c4398 | `grep -n "git 操作" AGENTS.md`；`git show -s --format='%an%n%B' 58c4398` | 第 13–14 行为新规则；提交身份/ trailer 合规 | 已闭环 |
 
 ## 3. 逐条证据
 
@@ -195,8 +195,8 @@ PY
 ```text
 命令：git status --short
 输出：（空）
-命令：git log -1 --format='%h %an <%ae>%n%s%n%b'
-输出：C1 yiAgent <yiAgent@local>
+命令：git show -s --format='%h %an <%ae>%n%s%n%b' 58c4398
+输出：58c4398 yiAgent <yiAgent@local>
       docs(audit): review-1213 自审回执与文档收口
       …问题ID: A-01～A-10…
       AI-Harness: DSH
@@ -219,7 +219,7 @@ PY
 时间：2026-12-13 22:56
 ```
 
-- **回归测试**：按新规则提交成功，commit-msg/pre-commit 钩子通过；`git log -1` 作者 `yiAgent`、trailer 齐全（GIT-14）。
+- **回归测试**：按新规则提交成功，commit-msg/pre-commit 钩子通过；`git show -s --format='%an%n%B' 58c4398` 作者 `yiAgent`、trailer 齐全（GIT-14）。
 - **关联变更**：CHANGELOG 第 46 行；HANDOVER §3.2 新增“按 AGENTS 误判不能提交”坑。
 
 ## 4. 未闭环与豁免
@@ -233,7 +233,7 @@ PY
 ## 5. 残留风险与说明
 
 - **提交**：本轮整改已按业主 2026-12-13 澄清（只禁 `pull`/`push`、不禁止本地 commit）提交，作者 `yiAgent`，body 带问题ID与 `AI-Harness`/`AI-Model` trailer（GIT-14），未 push、未切分支；`git status --short` 为空。
-- **回填说明**：C1 为整改提交；本回执在 C1 后回填 commit 列（见 HEAD 的 `git log -1`），回填提交本身按 GIT-12/GIT-14 收口。
+- **回填说明**：`58c4398` 为整改提交；本回执在 58c4398 后回填 commit 列（见 HEAD 的 `git log -1`），回填提交本身按 GIT-12/GIT-14 收口。
 - **`.env` 扫描局限**：`check_secrets` 扫了 496 个文本文件（跳过 19,504 个二进制/超大/非文本），另有 10 个 >1 MB 文本文件未扫；命中为工作区 `.env`，历史扫描无新增命中。扫描 0 命中不等于绝对无凭据，属工具已知盲区。
 - **断链**：`check_links` 的 42 处均在 `release*/README.md` 与 `work-c/*_backup/` 发布快照，属归档物相对链接，未改写；根/`docs` 活文档 0 断链。
 - **历史引用**：`docs/releases/RELEASE-v1.6.4.md:53` 仍引用不存在的 `docs/RELEASE-v1.2.0-B.md`；按“历史发布说明只追加不改写”未动，实际 v1.2.0 数字见 `docs/releases/RELEASE-v1.2.1-B.md`。
