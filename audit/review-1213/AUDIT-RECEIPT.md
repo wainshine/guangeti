@@ -39,7 +39,7 @@
 | A-07 | P3（D8） | CHANGELOG 补记 `audit/r02/AUDIT-RECEIPT.md` 与 `audit/review-1213/AUDIT-RECEIPT.md`，并登记本轮 HANDOVER/AGENTS/文档地图/claim/门禁修正 | `CHANGELOG.md` | 58c4398 | `grep -n "r02\|review-1213" CHANGELOG.md` | 第 20/21/35/44/45 行命中 | 已闭环 |
 | A-08 | P3（D3/D4） | `check_doc_numbers.py` 的 A/B zip 哈希基准原为 v1.7.2/v1.2.4 旧值却标 `release-a/b.json`；改为从 `data/release-*.json` 派生，消除副本漂移 | `audit/tools/check_doc_numbers.py` | 58c4398 | `grep -n "A zip\|B zip\|C zip" audit/tools/check_doc_numbers.py`；`bash scripts/check.sh` | 第 122–124 行均为 `vals[...]` 派生；`DOC NUMBERS OK`、`GATE OK` | 已闭环 |
 | A-09 | P3（D8/D10） | 按业主 2026-12-13 澄清（只禁 `pull`/`push`、不禁止本地 commit）提交本轮整改；作者 `yiAgent`，body 带问题ID与 GIT-14 trailer，不 push | 9 个路径（8 改 + 回执） | 58c4398 | `git status --short`；`git show -s --format='%an%n%B' 58c4398` | 工作区 clean；author `yiAgent`；`AI-Harness`/`AI-Model` trailer 齐全 | 已闭环 |
-| A-10 | P2（D10） | AGENTS 硬规则原写“不要执行任何 git 写操作”，与业主澄清（只禁 pull/push）不一致；改为只禁 `pull`/`push`/`reset`/`checkout`，授权整改/编码会话按 GIT-14 本地 commit | `AGENTS.md` | 58c4398 | `grep -n "git 操作" AGENTS.md`；`git show -s --format='%an%n%B' 58c4398` | 第 13–14 行为新规则；提交身份/ trailer 合规 | 已闭环 |
+| A-10 | P2（D10） | AGENTS/OPERATING 原写“不要执行任何 git 写操作”，与业主澄清（只禁 pull/push）不一致；改为只禁 `pull`/`push`/`reset`/`checkout`，授权整改/编码会话按 GIT-14 本地 commit | `AGENTS.md`；`audit/OPERATING.md` | 58c4398；OPERATING 同步见 HEAD | `grep -n "git 操作" AGENTS.md`；`grep -n "git" audit/OPERATING.md`；`git show -s --format='%an%n%B' 58c4398` | AGENTS 第 13–14 行、OPERATING 第 20/23/44 行为新规则；提交身份/ trailer 合规 | 已闭环 |
 
 ## 3. 逐条证据
 
@@ -213,9 +213,12 @@ PY
 - **整改后证据**：
 
 ```text
-命令：grep -n "git 操作" AGENTS.md
-输出：13:- **git 操作**：禁止 `pull`/`push`/`reset`/`checkout`；业主授权的整改/编码会话可本地 `add`/`commit`，
-      14:  作者 `yiAgent`，body 带问题ID与 `AI-Harness`/`AI-Model` trailer（GIT-14），不 push、不切分支。仓库由用户本人管理。
+命令：grep -n "git 操作" AGENTS.md；grep -n "git" audit/OPERATING.md
+输出：AGENTS 13:- **git 操作**：禁止 `pull`/`push`/`reset`/`checkout`；授权整改/编码会话可本地 `add`/`commit`，
+      AGENTS 14:  作者 `yiAgent`，body 带问题ID与 `AI-Harness`/`AI-Model` trailer（GIT-14），不 push、不切分支。
+      OPERATING 20: … git 提交按 GIT-14（业主授权时可本地 commit，否则由所有者执行）。
+      OPERATING 23: - 不做 `git pull`/`push`/`reset`/`checkout`；业主授权时可本地 `commit`（按 GIT-14）…
+      OPERATING 44: | 主会话 | … 不可写 … `pull`/`push`/重写历史（本地 commit 按 GIT-14） |
 时间：2026-12-13 22:56
 ```
 

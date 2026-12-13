@@ -25,7 +25,7 @@
 
 **最近完成的事**（按时间倒序）：
 
-1. review-1213 自审（2026-12-13）：`project_selfcheck.py --json`、`audit_projects.py`、`check_handover`/`check_drift`/`check_claims`、`13_qa`、`83`、`release*/SHA256SUMS` 复核；修复文档 claim/交接/地图/门禁基准问题，回执 `audit/review-1213/AUDIT-RECEIPT.md`；按业主澄清修正 git 规则并按 GIT-14 本地提交 `58c4398`（不 push）。
+1. review-1213 自审（2026-12-13）：`project_selfcheck.py --json`、`audit_projects.py`、`check_handover`/`check_drift`/`check_claims`、`13_qa`、`83`、`release*/SHA256SUMS` 复核；修复文档 claim/交接/地图/门禁基准问题，回执 `audit/review-1213/AUDIT-RECEIPT.md`；按业主澄清修正 AGENTS/OPERATING git 规则并按 GIT-14 本地提交 `58c4398`（不 push）。
 2. W2 收口（2026-12-01）：新增 `tests/`（9 用例）与 `scripts/check.sh`，`check_test_gate --run` 通过；回执 `audit/r02/AUDIT-RECEIPT.md` 提交 `99518d5`。
 3. 自审计 F1–F4 与 W1 回执（2026-11-30）：`audit/r01/SELF-AUDIT-2026-11-30.md`、`audit/r01/AUDIT-RECEIPT.md`。
 4. P0-2 根因修复（fontbuild 归一 tuple）+ `13_qa` 归一化 Real⊆Regular 断言（2,261/2,261 通过）；历史 TTF 未重建。

@@ -17,9 +17,10 @@
 
 - 不写项目代码、脚本、`work*/`、`build/`、`release*/`、`data/`、制品或 zip；不改共享文档的**实质口径/规则**；
 - **文字性错误直改（所有者 2026-11-14 授权）**：主会话可直接修改文档中的 typo、过期措辞/数字、格式、链接，
-  不再排给 A 等下一轮；每次修正在 `audit/facts/CHANGELOG.md` 记录（文件 + 提交号），git 仍由所有者执行。
+  不再排给 A 等下一轮；每次修正在 `audit/facts/CHANGELOG.md` 记录（文件 + 提交号）；git 提交按 GIT-14
+  （业主授权时可本地 commit，否则由所有者执行）。
   若不确定是「文字」还是「实质口径」，先登记任务板并问所有者，不擅自定口径。
-- 不做 git 写操作（仓库由所有者管理）；
+- 不做 `git pull`/`push`/`reset`/`checkout`；业主授权时可本地 `commit`（按 GIT-14），仓库由所有者管理；
 - **不重构**：不移动/重命名现有文件与目录，不新建 docs 层级；
 - 不替三线写发布说明，不单方面宣布跨线技术规则；
 - **不运行任何会写项目目录的脚本**。已知写盘者（不完全列表）：
@@ -40,7 +41,7 @@
 | A 会话 | A 线产物：`work/`、`build/GuanGeKai-Regular.ttf`、`build/GuanGeKai-Real.ttf`、`release/`、`data/release-a.json`、A 的 `RELEASE/README`；**共享 docs**：`AGENTS.md`、`PROJECT_STATE`、`DATA`、`EXPERIMENTS`、`GLOSSARY`、`CONVENTIONS`、`method`、`README`、`PLAN`；**共享脚本**：`scripts/` 中非 `_b`/`_c` 脚本（01–42；17–20 归 A）+ 共享库 | B/C 的 `work*/build/release*/doc/data`；不重构 |
 | B 会话 | `work-b/`、`build/GuanGeKai-B-*.ttf`、`release-b/`、`scripts/*_b.py`、`*-B.md`、`data/release-b.json` | A/C 的同上 |
 | C 会话 | `work-c/`、`work-c-big/`、`build/GuanGeKai-C-*`、`release-c/`、`scripts/*_c.py`、`*-C.md`、`data/release-c.json` | A/B 的同上 |
-| 主会话 | `audit/**`（findings / facts / TASKS / OPERATING）、自己创建的 `docs/AUDIT-*`；**文档文字错误直改**（owner 2026-11-14 授权，typo/过期数字/格式/链接，记 CHANGELOG） | 代码/脚本/`data/`/`work*/`/`build/`/`release*/`/制品/zip；实质口径变更；git 写 |
+| 主会话 | `audit/**`（findings / facts / TASKS / OPERATING）、自己创建的 `docs/AUDIT-*`；**文档文字错误直改**（owner 2026-11-14 授权，typo/过期数字/格式/链接，记 CHANGELOG） | 代码/脚本/`data/`/`work*/`/`build/`/`release*/`/制品/zip；实质口径变更；`pull`/`push`/重写历史（本地 commit 按 GIT-14） |
 
 **共享资产归属（暂定，待所有者原文）**：项目 README 与共享文档/脚本目前由 A 维护，这是**现状描述**，
 不是排他授权。所有者原话/时间/渠道尚缺，`TASKS O2` 记为待确认；确认前：
