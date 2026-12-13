@@ -44,6 +44,8 @@
 - 修正 `docs/DATA.md` 的 `DATA-B/C.md` 路径与 `docs/EXPERIMENTS-B.md` 的 v1.2.0-B 发布说明指针（review-1213；影响：文档 claim/断链；验证：`check_claims.py` 0 错误）
 - `audit/tools/check_doc_numbers.py` 的 A/B zip 哈希基准改为从 `data/release-*.json` 派生，避免副本过期（review-1213；影响：文档数字门禁；验证：`bash scripts/check.sh`）
 - 修正 `AGENTS.md` git 约束：只禁 `pull`/`push`/`reset`/`checkout`，授权整改/编码会话可本地 commit（业主 2026-12-13 澄清；A-10；影响：提交流程；验证：GIT-14 作者/ trailer）
+- 补齐 D-032 git 口径：不要求 GitHub CLI、GitHub Desktop 可用、pull 不是 commit 前置（A-12；影响：接手/提交；验证：`grep` AGENTS/OPERATING）
+- `.gitignore` 增加 `models/`、`weights/`、`*.pt`/`*.pth`/`*.ckpt`/`*.npz`/`*.pkl` 等兜底（A-11；影响：防模型权重误入库；验证：`git check-ignore` + `git ls-files -ci`）
 
 ## [v1.7.3] - 2026-11-15
 

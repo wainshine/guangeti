@@ -20,7 +20,8 @@
   不再排给 A 等下一轮；每次修正在 `audit/facts/CHANGELOG.md` 记录（文件 + 提交号）；git 提交按 GIT-14
   （业主授权时可本地 commit，否则由所有者执行）。
   若不确定是「文字」还是「实质口径」，先登记任务板并问所有者，不擅自定口径。
-- 不做 `git pull`/`push`/`reset`/`checkout`；业主授权时可本地 `commit`（按 GIT-14），仓库由所有者管理；
+- 不做 `git pull`/`push`/`reset`/`checkout`/改历史；业主授权时可本地 `commit`（按 GIT-14）；
+  不要求 GitHub CLI（GitHub Desktop 可用），pull 不是 commit 前置；仓库由所有者管理；
 - **不重构**：不移动/重命名现有文件与目录，不新建 docs 层级；
 - 不替三线写发布说明，不单方面宣布跨线技术规则；
 - **不运行任何会写项目目录的脚本**。已知写盘者（不完全列表）：

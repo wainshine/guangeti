@@ -10,8 +10,9 @@
 
 ## 硬性约束
 
-- **git 操作**：禁止 `pull`/`push`/`reset`/`checkout`；业主授权的整改/编码会话可本地 `add`/`commit`，
-  作者 `yiAgent`，body 带问题ID与 `AI-Harness`/`AI-Model` trailer（GIT-14），不 push、不切分支。仓库由用户本人管理。
+- **git 操作**：禁止 `pull`/`push`/`reset`/`checkout`/改历史；业主授权的整改/编码会话可本地 `add`/`commit`，
+  作者 `yiAgent`，body 带问题ID与 `AI-Harness`/`AI-Model` trailer（GIT-14），不 push、不切分支。
+  **不要求 GitHub CLI，GitHub Desktop 可用；pull 不是 commit 前置。** 仓库由用户本人管理。
 - **不要修改** `data/vendor/zi2zi-JiT/`（第三方克隆 + 本地 MPS 补丁，见 PROJECT_STATE §7.3）。
 - **不要**把 `史记...pdf` 的字形并入本字体：用户明确要求《史记》另立项目、单独训练。
   该任务已另立会话，交接提示词在 `docs/PROMPT-SHIJI.md`；

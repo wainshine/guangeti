@@ -36,6 +36,20 @@ data/ids/Unihan_IRGSources.txt
 release-c-v2/GuanGeKai-C-Real-v2.ttf
 release-c-v2/GuanGeKai-C-Regular-v2.ttf
 
+# ---- 模型权重/数组/日志兜底（任意位置；防 data/ 与 work*/ 之外的遗漏）----
+models/
+weights/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.log
+
 # ---- C 线人工标注 / 盲审图（评审用，不提交）----
 /docs/images/c-select-sheet-*.png
 /docs/images/c-gen-sheet-*.png
