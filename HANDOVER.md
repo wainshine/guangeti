@@ -5,7 +5,7 @@
 > session-id：`review-1213/guangeti/lead`｜goal：完成 review-1213 自审→自修→自验，落 `audit/review-1213/AUDIT-RECEIPT.md`
 > 下一步执行者：主会话（回执复验/提交协调）｜writer/until：`lead` / `2026-12-14 05:00`
 > known_gaps：`.env` 仍含 key，待业主书面批准后轮换；20 个历史 tag 全 lightweight，待业主决策；回执待治理侧抽检；P0-1 历史合成字未全量重生成；P0-2 历史 TTF 未重建；评估契约/D1/D2 待业主确认
-> audit-round：`review-1213`｜audit-baseline：`99518d5`（本轮自审对象 commit；整改提交 `58c4398`，复核提交 `C4`（待回填），回执回填提交见 `git log -1`；上一轮 W2 回执 `audit/r02/AUDIT-RECEIPT.md`）
+> audit-round：`review-1213`｜audit-baseline：`99518d5`（本轮自审对象 commit；整改提交 `58c4398`，复核提交 `d6fe1d4`，回执回填提交见 `git log -1`；上一轮 W2 回执 `audit/r02/AUDIT-RECEIPT.md`）
 > 关联：[README](README.md)、[project.md](project.md)、[CHANGELOG](CHANGELOG.md)、[AGENTS](AGENTS.md)、[本轮回执](audit/review-1213/AUDIT-RECEIPT.md)
 
 ## 1. 状态快照
@@ -13,7 +13,7 @@
 | 项 | 值 |
 |---|---|
 | 当前版本 | A `1.7.3` / B `1.2.5` / C `1.4.0`（唯一源：`VERSION`、`VERSION.B`、`VERSION.C`） |
-| Git 分支 / HEAD | `main` / `C4`（待回填；整改提交 `58c4398`；自审对象 `99518d5`） |
+| Git 分支 / HEAD | `main` / `d6fe1d4`（复核提交；回执回填提交见 `git log -1`；整改提交 `58c4398`；自审对象 `99518d5`） |
 | 未提交改动 | **无**：本轮复核改动按 D-032/GIT-14 本地提交（不 push/pull） |
 | 版本域 | 产品版本（三产品线同仓） |
 | 最近一次验证 | `project_selfcheck --history --run-tests --json` → 仅 `check_secrets` FAIL；`audit_evidence_dir` OK；`bash scripts/check.sh` → GATE OK（2026-12-14） |

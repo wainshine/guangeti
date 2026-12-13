@@ -2,7 +2,7 @@
 
 > 回执ID：`RCPT-GGT-20261213-01`｜对应报告ID：`none`（业务仓自服务自审 L1，无治理侧 AUD 报告；**自审不替代 L2**）
 > 审计轮次：`review-1213`｜整改执行：`lead`（DSH 项目主会话，自审→自修→自验；未启用子智能体）｜回执提交：`2026-12-13`｜复核：`2026-12-14`｜复验状态：**部分未通过**（A-01 P0 待业主书面批准；A-13 历史 tag 待业主决策）
-> 整改基线：`audit-baseline: 99518d5`（本轮自审对象 commit；上一轮回执 [audit/r02/AUDIT-RECEIPT.md](../r02/AUDIT-RECEIPT.md)）｜整改提交：`58c4398`；本轮复核提交：`C4`（待回填）；回执回填提交见 HEAD（`git log -1`）
+> 整改基线：`audit-baseline: 99518d5`（本轮自审对象 commit；上一轮回执 [audit/r02/AUDIT-RECEIPT.md](../r02/AUDIT-RECEIPT.md)）｜整改提交：`58c4398`；本轮复核提交：`d6fe1d4`；回执回填提交见 HEAD（`git log -1`）
 > 自检：`project_selfcheck.py --project guangeti --history --run-tests --json` → `result=FAIL`，仅 `check_secrets` 失败（`.env`）；`audit_evidence_dir` exit 0；`dirty=false`
 > 关联：[AGENTS](../../AGENTS.md)、[HANDOVER](../../HANDOVER.md)、[CONTRACTS](../../CONTRACTS.md)、[CHANGELOG](../../CHANGELOG.md)、[W2 回执](../r02/AUDIT-RECEIPT.md)
 
@@ -44,8 +44,8 @@
 | A-08 | P3（D3/D4） | `check_doc_numbers.py` 的 A/B zip 哈希基准原为 v1.7.2/v1.2.4 旧值却标 `release-a/b.json`；改为从 `data/release-*.json` 派生，消除副本漂移 | `audit/tools/check_doc_numbers.py` | 58c4398 | `grep -n "A zip\|B zip\|C zip" audit/tools/check_doc_numbers.py`；`bash scripts/check.sh` | 第 122–124 行均为 `vals[...]` 派生；`DOC NUMBERS OK`、`GATE OK` | 已闭环 |
 | A-09 | P3（D8/D10） | 按业主 2026-12-13 澄清（只禁 `pull`/`push`、不禁止本地 commit）提交本轮整改；作者 `yiAgent`，body 带问题ID与 GIT-14 trailer，不 push | 9 个路径（8 改 + 回执） | 58c4398 | `git status --short`；`git show -s --format='%an%n%B' 58c4398` | 工作区 clean；author `yiAgent`；`AI-Harness`/`AI-Model` trailer 齐全 | 已闭环 |
 | A-10 | P2（D10） | AGENTS/OPERATING 原写“不要执行任何 git 写操作”，与业主澄清（只禁 pull/push）不一致；改为只禁 `pull`/`push`/`reset`/`checkout`/改历史，授权整改/编码会话按 GIT-14 本地 commit | `AGENTS.md`；`audit/OPERATING.md` | 58c4398；OPERATING 同步见 HEAD | `grep -n "git 操作" AGENTS.md`；`grep -n "git" audit/OPERATING.md`；`git show -s --format='%an%n%B' 58c4398` | AGENTS 第 13–15 行、OPERATING 第 20/23–24/45 行为新规则；提交身份/ trailer 合规 | 已闭环 |
-| A-11 | P2（D5/GIT-01） | `.gitignore` 补通用 `models/`、`weights/`、`*.pt`/`*.pth`/`*.ckpt`/`*.onnx`/`*.safetensors`/`*.npy`/`*.npz`/`*.pkl`/`*.pickle`/`*.log` 兜底；核对无 tracked-but-ignored | `.gitignore` | C4（待回填） | `git check-ignore -v models/ weights/ a.pt …`；`git ls-files -ci --exclude-standard` | 12 类均命中 `.gitignore:40–51`；tracked-but-ignored 0 | 已闭环 |
-| A-12 | P2（D10） | AGENTS/OPERATING 补 D-032 口径：不要求 GitHub CLI、GitHub Desktop 可用、pull 不是 commit 前置 | `AGENTS.md`；`audit/OPERATING.md` | C4（待回填） | `grep -n "GitHub Desktop\|pull 不是" AGENTS.md audit/OPERATING.md` | 两文件均命中；无“必须 pull”残留 | 已闭环 |
+| A-11 | P2（D5/GIT-01） | `.gitignore` 补通用 `models/`、`weights/`、`*.pt`/`*.pth`/`*.ckpt`/`*.onnx`/`*.safetensors`/`*.npy`/`*.npz`/`*.pkl`/`*.pickle`/`*.log` 兜底；核对无 tracked-but-ignored | `.gitignore` | d6fe1d4 | `git check-ignore -v models/ weights/ a.pt …`；`git ls-files -ci --exclude-standard` | 12 类均命中 `.gitignore:40–51`；tracked-but-ignored 0 | 已闭环 |
+| A-12 | P2（D10） | AGENTS/OPERATING 补 D-032 口径：不要求 GitHub CLI、GitHub Desktop 可用、pull 不是 commit 前置 | `AGENTS.md`；`audit/OPERATING.md` | d6fe1d4 | `grep -n "GitHub Desktop\|pull 不是" AGENTS.md audit/OPERATING.md` | 两文件均命中；无“必须 pull”残留 | 已闭环 |
 | A-13 | P2（D8） | 未整改：20 个历史 tag 全为 lightweight、旧命名 `v1.x`、均不在 HEAD；VER-12 要求 annotated + 多产品线 `<product>-vX.Y.Z`；按 VER-14 不移动/删除，列决策请求 | 无 | — | `git for-each-ref refs/tags …`；`python3 ../yiAgent/scripts/check_release.py --repo /Users/wainshine/newAI/guangeti` | 20 个 `objecttype=commit`、0 annotated、0 在 HEAD；`check_release` 阻断 tag v1.7.3 非 annotated + 缺 `docs/releases/v1.7.3/` | **待业主决策** |
 
 ## 3. 逐条证据
@@ -310,8 +310,8 @@ PY
 
 ## 5. 残留风险与说明
 
-- **提交**：整改提交 `58c4398`；2026-12-14 复核提交 `C4`（待回填），作者 `yiAgent`、body 带问题ID与 `AI-Harness`/`AI-Model` trailer（GIT-14），未 push、未切分支；回填提交见 HEAD（`git log -1`）。
-- **回填说明**：`58c4398` 为 2026-12-13 整改提交；本轮复核提交 `C4` 落盘后回填 commit 列，回填提交按 GIT-12/GIT-14 收口。
+- **提交**：整改提交 `58c4398`；2026-12-14 复核提交 `d6fe1d4`，作者 `yiAgent`、body 带问题ID与 `AI-Harness`/`AI-Model` trailer（GIT-14），未 push、未切分支；回填提交见 HEAD（`git log -1`）。
+- **回填说明**：`58c4398` 为 2026-12-13 整改提交；`d6fe1d4` 为 2026-12-14 复核提交；回填提交按 GIT-12/GIT-14 收口。
 - **`.env` 非误报**：未使用 `--exclude`；影响面为“本地 0600、未跟踪、无历史、被 ignore”，无证据表明已外泄；轮换/删除需业主书面批准。`check_secrets` 扫了 496 个文本文件（跳过 19,504 个二进制/超大/非文本），另有 10 个 >1 MB 文本文件未扫，属工具已知盲区。
 - **D-031 证据**：`audit_evidence_dir` exit 0；无 `evidence/` 目录；本轮只写单一 `AUDIT-RECEIPT.md`，未拆小文件、未生成 SHA256SUMS 清单。
 - **历史 tag**：20 个 lightweight、旧命名、均不在 HEAD；未移动/删除/重打；决策请求见 A-13。`check_release` 另报 `docs/releases/v1.7.3/` 缺失，属发布流程范围外观察，不在本轮补建。
