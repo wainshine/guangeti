@@ -1,7 +1,7 @@
 # guangeti 交接文档（HANDOVER）
 
 > 文档ID：`GGT-HO-001`｜状态：生效｜归属：主会话｜生效：`2026-11-30`
-> 更新：`2026-12-14 03:20`｜更新者：review-1213 复核会话（lead）｜session_type：审计/整改
+> 更新：`2026-12-14 03:30`｜更新者：review-1213 复核会话（lead）｜session_type：审计/整改
 > session-id：`review-1213/guangeti/lead`｜goal：完成 review-1213 自审→自修→自验，落 `audit/review-1213/AUDIT-RECEIPT.md`
 > 下一步执行者：主会话（回执复验/提交协调）｜writer/until：`lead` / `2026-12-14 05:00`
 > known_gaps：`.env` 仍含 key，待业主书面批准后轮换；20 个历史 tag 全 lightweight，待业主决策；回执待治理侧抽检；P0-1 历史合成字未全量重生成；P0-2 历史 TTF 未重建；评估契约/D1/D2 待业主确认
@@ -25,7 +25,7 @@
 
 **最近完成的事**（按时间倒序）：
 
-1. review-1213 复核（2026-12-14）：清点 `.env` 影响面与 20 个 lightweight tag；按 D-031 确认无 `evidence/` 目录；补 `.gitignore` 模型/权重兜底；按 D-032 补 AGENTS/OPERATING 的 GitHub Desktop/pull 前置口径；回执追加 A-11～A-13。
+1. review-1213 复核（2026-12-14）：清点 `.env` 影响面与 20 个 lightweight tag；按 D-031 确认无 `evidence/` 目录；补 `.gitignore` 模型/权重兜底；按 D-032 补 AGENTS/OPERATING 的 GitHub Desktop/pull 前置口径；回执追加 A-11～A-13，并按真实输出校正（`54ec0c8`）。
 2. review-1213 自审（2026-12-13）：`project_selfcheck.py --json`、`audit_projects.py`、`check_handover`/`check_drift`/`check_claims`、`13_qa`、`83`、`release*/SHA256SUMS` 复核；修复文档 claim/交接/地图/门禁基准问题，回执 `audit/review-1213/AUDIT-RECEIPT.md`；按业主澄清修正 AGENTS/OPERATING git 规则并按 GIT-14 本地提交 `58c4398`（不 push）。
 3. W2 收口（2026-12-01）：新增 `tests/`（9 用例）与 `scripts/check.sh`，`check_test_gate --run` 通过；回执 `audit/r02/AUDIT-RECEIPT.md` 提交 `99518d5`。
 4. 自审计 F1–F4 与 W1 回执（2026-11-30）：`audit/r01/SELF-AUDIT-2026-11-30.md`、`audit/r01/AUDIT-RECEIPT.md`。
