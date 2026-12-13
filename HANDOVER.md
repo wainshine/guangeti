@@ -13,7 +13,7 @@
 | 项 | 值 |
 |---|---|
 | 当前版本 | A `1.7.3` / B `1.2.5` / C `1.4.0`（唯一源：`VERSION`、`VERSION.B`、`VERSION.C`） |
-| Git 分支 / HEAD | `main` / `d6fe1d4`（复核提交；回执回填提交见 `git log -1`；整改提交 `58c4398`；自审对象 `99518d5`） |
+| Git 分支 / HEAD | `main` / 以 `git log -1` 为准（回填提交 `a619cfe`；复核提交 `d6fe1d4`；整改提交 `58c4398`；自审对象 `99518d5`） |
 | 未提交改动 | **无**：本轮复核改动按 D-032/GIT-14 本地提交（不 push/pull） |
 | 版本域 | 产品版本（三产品线同仓） |
 | 最近一次验证 | `project_selfcheck --history --run-tests --json` → 仅 `check_secrets` FAIL；`audit_evidence_dir` OK；`bash scripts/check.sh` → GATE OK（2026-12-14） |
