@@ -17,6 +17,8 @@
 - 新增 `tests/`（`punct_set`/`atomic_jsonl` 纯函数测试）与 `scripts/check.sh` 本地门禁（W2-TST-01；影响：TST-01/TST-14；验证：`bash scripts/check.sh` → 9 tests OK + TERMS OK）
 - 新增 `HANDOVER.md`、`CHANGELOG.md`、`CONTRACTS.md`、`DECISIONS.md`、`project.md`、`docs/README.md` 与三线 `VERSION*`（W1 派发单 M-P1-1/2/3、M-P2-1/2/5/6；影响：仓库入口与审计；验证：`check_handover.py`、`audit_projects.py`）
 - 新增 `audit/r01/AUDIT-RECEIPT.md`，逐条登记 W1 派发单问题状态（W1 派发单；影响：审计回执；验证：回执内命令）
+- 新增 `audit/r02/AUDIT-RECEIPT.md`，逐条登记 W2 扫描项（W2 回执补记；影响：审计留痕；验证：回执内命令）
+- 新增 `audit/review-1213/AUDIT-RECEIPT.md`（review-1213；影响：本轮自审留痕；验证：回执内命令）
 
 ### 变更
 
@@ -30,6 +32,7 @@
 - 训练检查点写入 `meta`（argv/data/split/script sha256、git head、device、时间），新增 `--log` 日志落盘、`--fallback-json` 参数、生成输出按 `char` 排序（W1 X-36；影响：可追溯性；验证：1-step 训练落 `/tmp` 并读回 meta/日志）
 - `docs/DATA.md` 补 A 线全版本 zip 校验和表与 P0-1 复现边界（W1 X-12/X-19；影响：发布台账；验证：`shasum -a 256`）
 - 文档地图登记现有 docs 状态，区分现行/历史/废弃（W1 M-P2-2；影响：文档检索；验证：`docs/README.md` 自检）
+- HANDOVER/AGENTS/README/文档地图对齐 review-1213 轮次与当前计划：`audit-baseline` 改为 commit、补 HANDOVER 必读指针、修正 PLAN-v1.5 历史定位（review-1213；影响：接手与检索；验证：`check_handover.py`、`97_check_terms.py`、`check_doc_numbers.py`）
 
 ### 修复
 
@@ -38,6 +41,9 @@
 - `13_qa.py` 新增 Real⊆Regular 归一化轮廓断言，缺字/真实轮廓变化即 ABORT（X-11；影响：A 线发布 QA；验证：`13_qa.py` 输出 `real-subset outline match 2261/2261`）
 - `97_check_terms.py` 扫描范围补 `OFL.txt`、`LICENSE`、`release*/OFL.txt`、`docs/REPORTS/*.md`（X-18/X-26；影响：许可/历史报告；验证：`97` 仍 `TERMS OK`）
 - 修正 `docs/ERRATA.md` E8：仓库与当前发布包内 `OFL.txt` 已改为 `Ming manuscript`，旧包按发布快照保留（W1 X-18；影响：许可来源描述；验证：`unzip -p *.zip OFL.txt`）
+- 修正 `docs/DATA.md` 的 `DATA-B/C.md` 路径与 `docs/EXPERIMENTS-B.md` 的 v1.2.0-B 发布说明指针（review-1213；影响：文档 claim/断链；验证：`check_claims.py` 0 错误）
+- `audit/tools/check_doc_numbers.py` 的 A/B zip 哈希基准改为从 `data/release-*.json` 派生，避免副本过期（review-1213；影响：文档数字门禁；验证：`bash scripts/check.sh`）
+- 修正 `AGENTS.md` git 约束：只禁 `pull`/`push`/`reset`/`checkout`，授权整改/编码会话可本地 commit（业主 2026-12-13 澄清；A-10；影响：提交流程；验证：GIT-14 作者/ trailer）
 
 ## [v1.7.3] - 2026-11-15
 

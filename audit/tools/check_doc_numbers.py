@@ -70,9 +70,6 @@ HASH_KEYS = {
     "B Real": ("45d87eb0f4cded331caf9034bb423b1d8105288620af35fe24776c32495aa53c", "build"),
     "C Reg": ("8132f15ff3ef159ae3bd68c27451c51c44f34ce26848e9178e684b9385e03f91", "candidate"),
     "C Real": ("d534e504d6aacb90d3ce07ae4f22d7d2bea4519280c64dde42424f8cf99e60f0", "candidate"),
-    "A zip": ("14483141b854056aa887f6e4be37c78053692419dd304a4e3de432be7256835b", "release-a.json"),
-    "B zip": ("2537de50f67517696fea70102c97ecb4da0f8bd29d3746baebad629ee4e83c46", "release-b.json"),
-    "C zip": ("613e34334d2d0a3edee88410dd54e2d5348284732c3820495cbf249cfd6f3554", "release-c.json"),
 }
 
 
@@ -117,6 +114,15 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     vals = release_values()
+    # Zip hashes are versioned artifacts: derive them from the release JSON so
+    # this checker cannot drift when a new package is published (the previous
+    # hardcoded copies lagged one version behind release-a/b.json).
+    hashes = {
+        **HASH_KEYS,
+        "A zip": (vals["A.zip_sha"], "release-a.json"),
+        "B zip": (vals["B.zip_sha"], "release-b.json"),
+        "C zip": (vals["C.zip_sha"], "release-c.json"),
+    }
     findings = []
     checked = 0
     for rel in CURRENT_DOCS:
@@ -139,7 +145,7 @@ def main(argv=None) -> int:
                     if "4,?078" in pat and "→" in line:
                         continue  # explicit transition (4,078 → 4,073) is historical by nature
                     findings.append(f"{rel}:{i}: stale token /{pat}/ :: {line.strip()[:120]}")
-            for name, (sha, _src) in HASH_KEYS.items():
+            for name, (sha, _src) in hashes.items():
                 if sha[:8] in line and sha not in line:
                     if re.search(re.escape(sha[:8]) + r"\s*(…|\.\.\.|\.\.)", line):
                         continue

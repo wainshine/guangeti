@@ -115,7 +115,7 @@ GuanGeKai (20,992 字)
 | [docs/releases/](docs/releases/README.md) | 考古的人 | 已被取代的 17 份發布說明（按線與版本索引） |
 | [README-B.md](README-B.md) | 想用史記本的人 | GuanGe Kai B v1.2.5 |
 | [README-C.md](README-C.md) | 想用永樂大典本的人 | GuanGe Kai C v1.4.0 |
-| [docs/PLAN-v1.5.md](docs/PLAN-v1.5.md) | 想知道下一步的人 | 把 GAN 推到可驗收的四個里程碑（M0–M4）與決策點 |
+| [docs/PLAN-v1.5.md](docs/PLAN-v1.5.md) | 考古的人 | **歷史**：把 GAN 推到可驗收的四個里程碑（M0–M3 已完成）；當前計劃見 [AGENTS.md](AGENTS.md)「當前計劃」 |
 | [docs/PLAN-v1.4.md](docs/PLAN-v1.4.md) | 考古的人 | **已作廢**：v1.4.0 起三線並行的原始設想 |
 | [docs/REPORTS/](docs/REPORTS/) | 想看實測數據的人 | 每次橫向評測的完整報告（指標表 + 兩個面板） |
 

@@ -128,7 +128,7 @@ d534e504d6aacb90d3ce07ae4f22d7d2bea4519280c64dde42424f8cf99e60f0  build/GuanGeKa
 613e34334d2d0a3edee88410dd54e2d5348284732c3820495cbf249cfd6f3554  GuanGeKai-C-v1.4.0.zip
 ```
 
-历史版本见对应 `docs/releases/` 与 `docs/DATA-B/C.md`；根目录全部 zip 的校验和见 §5.1。
+历史版本见对应 `docs/releases/` 与 `docs/DATA-B.md` / `docs/DATA-C.md`；根目录全部 zip 的校验和见 §5.1。
 `release/SHA256SUMS`、`release-b/SHA256SUMS`、`release-c/SHA256SUMS` 是各发布包的逐文件校验和
 （重新打包会变）；B/C 的数据与实验记录见 `docs/DATA-B.md` / `docs/DATA-C.md`。
 

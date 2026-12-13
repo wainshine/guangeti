@@ -2,7 +2,7 @@
 
 本项目：从明代写本《四书白文》扫描本出发，做一套覆盖 CJK 基本区 20,992 字的 **馆阁体** 开源字体（OFL 1.1）。
 
-**先读这三个文件，再动手：**
+**接手或会话开工：先读 [`HANDOVER.md`](HANDOVER.md)**（当前状态/待办/坑/验证命令）；再读下面三个内容文件：
 
 1. [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md) —— 现状、决策、已知缺陷、未决问题、审计方法
 2. [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) —— 40 组实验（E1–E40）的配置/指标/复现命令（含"第几轮训练"）
@@ -10,7 +10,8 @@
 
 ## 硬性约束
 
-- **不要执行任何 git 写操作**（add/commit/reset/checkout）。仓库由用户本人管理。
+- **git 操作**：禁止 `pull`/`push`/`reset`/`checkout`；业主授权的整改/编码会话可本地 `add`/`commit`，
+  作者 `yiAgent`，body 带问题ID与 `AI-Harness`/`AI-Model` trailer（GIT-14），不 push、不切分支。仓库由用户本人管理。
 - **不要修改** `data/vendor/zi2zi-JiT/`（第三方克隆 + 本地 MPS 补丁，见 PROJECT_STATE §7.3）。
 - **不要**把 `史记...pdf` 的字形并入本字体：用户明确要求《史记》另立项目、单独训练。
   该任务已另立会话，交接提示词在 `docs/PROMPT-SHIJI.md`；
@@ -110,7 +111,8 @@ python3 -c "import json;d=json.load(open('release/provenance.json'));print(sum(v
 
 **发布版（v1.7.3 构建）= 真迹 2,261 + GAN 17,954（ep90 17,248 + ep80 补位 706）+ 带状扫掠回退 777。**
 历史三条路线：**`ribbon` 带状扫掠**（v1.3.x 发布方案，现降级为回退兜底）/
-**`zi2zi-GAN`**（v1.5.0 起主线）/ **`zi2zi-JiT`**（未启动）。`docs/PLAN-v1.4.md` 的"三线并行"已作废，当前计划见 `docs/PLAN-v1.5.md`。
+**`zi2zi-GAN`**（v1.5.0 起主线）/ **`zi2zi-JiT`**（未启动）。`docs/PLAN-v1.4.md` 的"三线并行"已作废；
+当前计划见本文件「当前计划」，历史计划见 `docs/PLAN-v1.5.md`（M0–M3 已完成）。
 
 - `ribbon`（v1.3.5，**已被 v1.5.0 取代**）：512 渲染+矢量化、轮廓简化；当年 88.3% 合成字经风格化。
   待做 —— **转折（横折方角，建议 miter join）**、小字号回归。
@@ -144,7 +146,8 @@ python3 -c "import json;d=json.load(open('release/provenance.json'));print(sum(v
 
 ## 当前计划
 
-**当前阶段（2026-11-30）**：W1 非代码整改收口（治理入口/口径/审计回执），以及 P0-2/P0-1 的方案决策。
+**当前阶段（2026-12-13）**：review-1213 存量项目自审（自检 → 自修 → 自验 → 回执），以及 P0-2/P0-1 的方案决策。
+历史 W1 非代码整改、W2 测试门禁收口均已回执（`audit/r01/`、`audit/r02/`）；本轮回执见 `audit/review-1213/AUDIT-RECEIPT.md`。
 评估契约 v1、evaluator v2（结构 char_ok + TTF 工程检查 + 人评）、D1 100 字诊断、D2 单变量实验的
 草案见 `audit/M2-PLAN-v3.md`，**待所有者确认后才执行**；未确认前不训练、不 generate、不改制品。
 
