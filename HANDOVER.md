@@ -5,7 +5,7 @@
 > session-id：`review-1214/guangeti/lead`｜goal：完成 review-1214 自审→自修→自验，落 `audit/review-1214/AUDIT-RECEIPT.md`
 > 下一步执行者：主会话（回执复验/提交协调）｜writer/until：`lead` / `2026-12-14 23:59`
 > known_gaps：`.env` 仍含 key，待业主书面批准后轮换；20 个历史 tag 全 lightweight，待业主决策；回执待治理侧抽检；P0-1 历史合成字未全量重生成；P0-2 历史 TTF 未重建；评估契约/D1/D2 待业主确认；`scripts/atomic_jsonl.py:39` 文件句柄未关闭（P3，待编码轮）
-> audit-round：`review-1214`｜audit-baseline：`fcbe9c4`（本轮自审对象 commit；上一轮 review-1213 回执 `audit/review-1213/AUDIT-RECEIPT.md`；整改提交与回填见 `git log -1`）
+> audit-round：`review-1214`｜audit-baseline：`fcbe9c4`（本轮自审对象 commit；上一轮 review-1213 回执 `audit/review-1213/AUDIT-RECEIPT.md`；整改提交 `726d459`，回执回填提交见 `git log -1`）
 > 关联：[README](README.md)、[project.md](project.md)、[CHANGELOG](CHANGELOG.md)、[AGENTS](AGENTS.md)、[本轮回执](audit/review-1214/AUDIT-RECEIPT.md)
 
 ## 1. 状态快照
@@ -13,7 +13,7 @@
 | 项 | 值 |
 |---|---|
 | 当前版本 | A `1.7.3` / B `1.2.5` / C `1.4.0`（唯一源：`VERSION`、`VERSION.B`、`VERSION.C`） |
-| Git 分支 / HEAD | `main` / 以 `git log -1` 为准（本轮自审基线 `fcbe9c4`；review-1214 整改提交见回执） |
+| Git 分支 / HEAD | `main` / 以 `git log -1` 为准（本轮自审基线 `fcbe9c4`；review-1214 整改提交 `726d459`；回执回填提交见 HEAD） |
 | 未提交改动 | **无**：本轮改动按 D-032/GIT-14 本地提交（不 push/pull） |
 | 版本域 | 产品版本（三产品线同仓） |
 | 最近一次验证 | `project_selfcheck --history --run-tests --json` → 仅 `check_secrets` FAIL；`audit_evidence_dir` OK；`bash scripts/check.sh` → GATE OK；`13_qa` 20992/20992 + real-subset 2261/2261；`83` A/B INTACT；`31 --check-release` OK（2026-12-14） |
@@ -25,7 +25,7 @@
 
 **最近完成的事**（按时间倒序）：
 
-1. review-1214 自审（2026-12-14）：复核 `project_selfcheck.py`、`audit_projects.py`、`check_handover`/`check_drift`/`check_claims`/`check_links`、`check.sh`、`13_qa`、`83`、`31`、`SHA256SUMS`；刷新 review-1214 轮次、文档地图、AGENTS 三线口径与当前计划、OPERATING 基线文案、历史提示词现行 git 口径、v13 `committed_in` 回填；回执 `audit/review-1214/AUDIT-RECEIPT.md`（R14-01～R14-07 已闭环；review-1213 遗留 A-01/A-13 待业主）。
+1. review-1214 自审（2026-12-14）：复核 `project_selfcheck.py`、`audit_projects.py`、`check_handover`/`check_drift`/`check_claims`/`check_links`、`check.sh`、`13_qa`、`83`、`31`、`SHA256SUMS`；刷新 review-1214 轮次、文档地图、AGENTS 三线口径与当前计划、OPERATING 基线文案、历史提示词现行 git 口径、v13 `committed_in` 回填；回执 `audit/review-1214/AUDIT-RECEIPT.md`（R14-01～R14-07 已闭环；review-1213 遗留 A-01/A-13 待业主）；按 GIT-14 本地提交 `726d459`（回执回填提交见 HEAD）。
 2. review-1213 复核（2026-12-14）：清点 `.env` 影响面与 20 个 lightweight tag；按 D-031 确认无 `evidence/` 目录；补 `.gitignore` 模型/权重兜底；按 D-032 补 AGENTS/OPERATING 的 GitHub Desktop/pull 前置口径；回执追加 A-11～A-13，并按真实输出校正（`54ec0c8`）。
 3. review-1213 自审（2026-12-13）：`project_selfcheck.py --json`、`audit_projects.py`、`check_handover`/`check_drift`/`check_claims`、`13_qa`、`83`、`release*/SHA256SUMS` 复核；修复文档 claim/交接/地图/门禁基准问题，回执 `audit/review-1213/AUDIT-RECEIPT.md`；按业主澄清修正 AGENTS/OPERATING git 规则并按 GIT-14 本地提交 `58c4398`（不 push）。
 4. W2 收口（2026-12-01）：新增 `tests/`（9 用例）与 `scripts/check.sh`，`check_test_gate --run` 通过；回执 `audit/r02/AUDIT-RECEIPT.md` 提交 `99518d5`。
@@ -122,7 +122,7 @@ cd release && shasum -a 256 -c SHA256SUMS
 
 **动作**：把 `audit/review-1214/AUDIT-RECEIPT.md` 交治理仓只读抽检；请业主对 A-01（`.env` 轮换/删除）与 A-13（历史 tag）给出书面决定。
 
-**为什么是它**：本轮自审新增 R14-01～R14-07 已按 D-032/GIT-14 本地提交（未 push）；除 `.env`（P0）、历史 tag 决策与范围外的 `scripts/atomic_jsonl.py` 警告外，其余门禁/证据均已通过，剩余动作都需要业主书面决定。
+**为什么是它**：本轮自审新增 R14-01～R14-07 已按 D-032/GIT-14 本地提交 `726d459`（未 push）；除 `.env`（P0）、历史 tag 决策与范围外的 `scripts/atomic_jsonl.py` 警告外，其余门禁/证据均已通过，剩余动作都需要业主书面决定。
 
 **做完后的预期状态**：工作区 clean、`.env` 处理完成、tag 决策登记；`project_selfcheck` 的 `check_secrets` 不再命中；治理侧在 `reports/CURRENT.md` 登记本轮结论（自审不替代 L2）。
 

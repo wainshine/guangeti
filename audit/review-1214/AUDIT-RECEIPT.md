@@ -2,7 +2,7 @@
 
 > 回执ID：`RCPT-GGT-20261214-01`｜对应报告ID：`none`（业务仓自服务自审 L1，无治理侧 AUD 报告；**自审不替代 L2**）
 > 审计轮次：`review-1214`｜整改执行：`lead`（DSH 项目主会话，自审→自修→自验；未启用子智能体）｜回执提交：`2026-12-14`｜复验状态：**待复验**（自审不替代 L2；review-1213 遗留 A-01 P0 与 A-13 决策待业主）
-> 整改基线：`audit-baseline: fcbe9c4`（本轮自审对象 commit；上一轮回执 [audit/review-1213/AUDIT-RECEIPT.md](../review-1213/AUDIT-RECEIPT.md)）｜整改提交：`C1（待回填）`；回执回填提交见 `git log -1`
+> 整改基线：`audit-baseline: fcbe9c4`（本轮自审对象 commit；上一轮回执 [audit/review-1213/AUDIT-RECEIPT.md](../review-1213/AUDIT-RECEIPT.md)）｜整改提交：`726d459`；回执回填提交见 `git log -1`
 > 自检：`python3 ../yiAgent/scripts/project_selfcheck.py --project guangeti --history --run-tests --json` → `result=FAIL`，仅 `check_secrets` 失败（`.env`，上轮遗留）；`audit_evidence_dir` exit 0；`dirty=false`（摘要见 §6）
 > 关联：[AGENTS](../../AGENTS.md)、[HANDOVER](../../HANDOVER.md)、[CONTRACTS](../../CONTRACTS.md)、[CHANGELOG](../../CHANGELOG.md)、[上一轮回执](../review-1213/AUDIT-RECEIPT.md)
 
@@ -32,16 +32,16 @@
 
 | 问题ID | 等级 | 整改动作（改了什么） | 修改文件 | commit | 复现/验证命令 | 实际结果 | 自检结论 |
 |---|---|---|---|---|---|---|---|
-| R14-01 | P2（D1/D10） | HANDOVER 停在 review-1213（audit-round/audit-baseline/session-id/更新者/验证/待办/下一步均指向旧轮）；刷新为 review-1214、基线 `fcbe9c4`、记录 R14 与遗留、更新验证结果与下一步 | `HANDOVER.md` | `C1（待回填）` | `grep -nE "session-id\|writer/until\|audit-round\|audit-baseline\|本轮回执" HANDOVER.md`；`python3 ../yiAgent/scripts/check_handover.py --root /Users/wainshine/newAI --projects guangeti` | 第 5/6/8/9 行命中 review-1214 与 `fcbe9c4`；`不合格 0` | 已闭环 |
-| R14-02 | P2（D1） | AGENTS「当前计划」仍写 review-1213；首行“本项目”只述 A 线与“《史记》不在本项目内”同三线同仓事实冲突；改为三线口径、B 线独立训练不并入 A 线、当前阶段 review-1214 | `AGENTS.md` | `C1（待回填）` | `grep -nE "本项目：\|三线同仓\|当前阶段\|本轮回执\|史记.*不并入" AGENTS.md` | 第 3/5/19/140/152/153 行命中；语义与 README/project.md 一致 | 已闭环 |
-| R14-03 | P2（D1） | OPERATING 头部/§7 写 v13，§5 仍写“当前 v9…再建 v10”；标题版本仍 v1.2.2（11-14）；统一为 v1.2.3、v13→v14、补 v13 committed_in 回填说明 | `audit/OPERATING.md`；`audit/facts/CHANGELOG.md` | `C1（待回填）` | `grep -nE "主会话运行规则\|当前 v13\|committed_in = 174692c" audit/OPERATING.md`；`grep -n "当前 v9" audit/OPERATING.md` | 第 1/105/136 行命中；“当前 v9”无命中（exit 1） | 已闭环 |
-| R14-04 | P3（D8） | CHANGELOG `[未发布]` 未记 review-1214 与 v13 回填；在新增/变更/修复各补一条 | `CHANGELOG.md` | `C1（待回填）` | `grep -n "review-1214" CHANGELOG.md` | 第 22/37/51 行命中 | 已闭环 |
-| R14-05 | P3（D1） | 文档地图未登记 review-1214、review-1213 仍标“生效”，HANDOVER/CHANGELOG/AGENTS/DATA/EXPERIMENTS-B/OPERATING/README 的“最后更新”未随 review-1213/1214 刷新；补第 35 行、1213 改历史、日期刷新、提示词行注记 | `docs/README.md` | `C1（待回填）` | `grep -nE "review-1213\|review-1214\|2026-12-14\|2026-12-13" docs/README.md`；`python3 ../yiAgent/scripts/check_links.py --root .` | 第 57/58/62/64/68/81/85/89/91 行命中；活文档断链 0（42 处均为归档快照） | 已闭环 |
-| R14-06 | P3（D1） | 历史提示词旧口径：PROMPT-YONGLE 文首仍“待执行”；SHIJI §6 与 YONGLE 文首的“禁止 git 写操作/git 禁令”与 D-032 冲突；补 2026-12-14 现行口径注记并更新该条，正文其余保持历史原样 | `docs/PROMPT-SHIJI.md`；`docs/PROMPT-YONGLE.md` | `C1（待回填）` | `grep -nE "2026-12-14 复核注记\|git 操作（2026-12-14\|git 边界\|状态：已完成" docs/PROMPT-SHIJI.md docs/PROMPT-YONGLE.md` | SHIJI 第 8/180 行、YONGLE 第 3/5/18 行命中现行口径 | 已闭环 |
-| R14-07 | P3（D1/D5） | v13 冻结台账 `committed_in` 自 2026-11-15 起为 pending，未按 OPERATING §5 回填；改为 `174692c...`，更新 `open_facts`，在 facts CHANGELOG 登记；未改制品/脚本，不新建 v14 | `audit/facts/frozen-hashes-2026-11-15T1418.json`；`audit/facts/CHANGELOG.md`；`audit/OPERATING.md` | `C1（待回填）` | `python3 -c "import json;print(json.load(open('audit/facts/frozen-hashes-2026-11-15T1418.json'))['committed_in'])"`；`git log --diff-filter=A --format=%h -- audit/facts/frozen-hashes-2026-11-15T1418.json` | `174692c092b9ce258b86b2b5b0feed796813ebc1 (2026-11-15 14:22；v13 入库提交；review-1214 回填)`；入库提交 `174692c` | 已闭环 |
+| R14-01 | P2（D1/D10） | HANDOVER 停在 review-1213（audit-round/audit-baseline/session-id/更新者/验证/待办/下一步均指向旧轮）；刷新为 review-1214、基线 `fcbe9c4`、记录 R14 与遗留、更新验证结果与下一步 | `HANDOVER.md` | `726d459` | `grep -nE "session-id\|writer/until\|audit-round\|audit-baseline\|本轮回执" HANDOVER.md`；`python3 ../yiAgent/scripts/check_handover.py --root /Users/wainshine/newAI --projects guangeti` | 第 5/6/8/9 行命中 review-1214 与 `fcbe9c4`；`不合格 0` | 已闭环 |
+| R14-02 | P2（D1） | AGENTS「当前计划」仍写 review-1213；首行“本项目”只述 A 线与“《史记》不在本项目内”同三线同仓事实冲突；改为三线口径、B 线独立训练不并入 A 线、当前阶段 review-1214 | `AGENTS.md` | `726d459` | `grep -nE "本项目：\|三线同仓\|当前阶段\|本轮回执\|史记.*不并入" AGENTS.md` | 第 3/5/19/140/152/153 行命中；语义与 README/project.md 一致 | 已闭环 |
+| R14-03 | P2（D1） | OPERATING 头部/§7 写 v13，§5 仍写“当前 v9…再建 v10”；标题版本仍 v1.2.2（11-14）；统一为 v1.2.3、v13→v14、补 v13 committed_in 回填说明 | `audit/OPERATING.md`；`audit/facts/CHANGELOG.md` | `726d459` | `grep -nE "主会话运行规则\|当前 v13\|committed_in = 174692c" audit/OPERATING.md`；`grep -n "当前 v9" audit/OPERATING.md` | 第 1/105/136 行命中；“当前 v9”无命中（exit 1） | 已闭环 |
+| R14-04 | P3（D8） | CHANGELOG `[未发布]` 未记 review-1214 与 v13 回填；在新增/变更/修复各补一条 | `CHANGELOG.md` | `726d459` | `grep -n "review-1214" CHANGELOG.md` | 第 22/37/51 行命中 | 已闭环 |
+| R14-05 | P3（D1） | 文档地图未登记 review-1214、review-1213 仍标“生效”，HANDOVER/CHANGELOG/AGENTS/DATA/EXPERIMENTS-B/OPERATING/README 的“最后更新”未随 review-1213/1214 刷新；补第 35 行、1213 改历史、日期刷新、提示词行注记 | `docs/README.md` | `726d459` | `grep -nE "review-1213\|review-1214\|2026-12-14\|2026-12-13" docs/README.md`；`python3 ../yiAgent/scripts/check_links.py --root .` | 第 57/58/62/64/68/81/85/89/91 行命中；活文档断链 0（42 处均为归档快照） | 已闭环 |
+| R14-06 | P3（D1） | 历史提示词旧口径：PROMPT-YONGLE 文首仍“待执行”；SHIJI §6 与 YONGLE 文首的“禁止 git 写操作/git 禁令”与 D-032 冲突；补 2026-12-14 现行口径注记并更新该条，正文其余保持历史原样 | `docs/PROMPT-SHIJI.md`；`docs/PROMPT-YONGLE.md` | `726d459` | `grep -nE "2026-12-14 复核注记\|git 操作（2026-12-14\|git 边界\|状态：已完成" docs/PROMPT-SHIJI.md docs/PROMPT-YONGLE.md` | SHIJI 第 8/180 行、YONGLE 第 3/5/18 行命中现行口径 | 已闭环 |
+| R14-07 | P3（D1/D5） | v13 冻结台账 `committed_in` 自 2026-11-15 起为 pending，未按 OPERATING §5 回填；改为 `174692c...`，更新 `open_facts`，在 facts CHANGELOG 登记；未改制品/脚本，不新建 v14 | `audit/facts/frozen-hashes-2026-11-15T1418.json`；`audit/facts/CHANGELOG.md`；`audit/OPERATING.md` | `726d459` | `python3 -c "import json;print(json.load(open('audit/facts/frozen-hashes-2026-11-15T1418.json'))['committed_in'])"`；`git log --diff-filter=A --format=%h -- audit/facts/frozen-hashes-2026-11-15T1418.json` | `174692c092b9ce258b86b2b5b0feed796813ebc1 (2026-11-15 14:22；v13 入库提交；review-1214 回填)`；入库提交 `174692c` | 已闭环 |
 | R14-08 | P3（D3） | 未整改（范围外）：`scripts/atomic_jsonl.py:39` 与测试裸 `open` 未关闭文件，`check.sh` 输出 `ResourceWarning`；改 `scripts/` 会触发 OPERATING §5 基线漂移（需 v14 快照），本轮只登记 HANDOVER 待办 | 无（登记 `HANDOVER.md` §1/§2/§3.2） | 未提交 | `bash scripts/check.sh 2>&1 \| grep -c "ResourceWarning: unclosed file"` | 5 条警告；`check.sh` 仍 exit 0（9 tests OK、GATE OK） | 未整改（范围外，待编码轮） |
 
-**填写规则说明**：`修改文件` 只列实际改动；`commit` 的 `C1（待回填）` 在回填提交中替换为实际短哈希；`复现/验证命令` 均在仓库根或治理仓根可独立运行；R14-08 及上轮遗留见 §4。
+**填写规则说明**：`修改文件` 只列实际改动；`commit` 为含该修改的整改提交 `726d459`（回执回填提交见 `git log -1`）；`复现/验证命令` 均在仓库根或治理仓根可独立运行；R14-08 及上轮遗留见 §4。
 
 ## 3. 逐条证据
 
@@ -200,7 +200,7 @@
 
 ## 5. 残留风险与说明
 
-- **提交**：整改提交 `C1`（本回执表内待回填），回填提交见 `git log -1`；作者 `yiAgent`、body 带问题ID与 `AI-Harness`/`AI-Model` trailer（GIT-14）；未 push/pull、未切分支、未改历史。
+- **提交**：整改提交 `726d459`；回执回填提交见 `git log -1`；作者 `yiAgent`、body 带问题ID与 `AI-Harness`/`AI-Model` trailer（GIT-14）；未 push/pull、未切分支、未改历史。
 - **`.env` 非误报**：沿用 review-1213 核对：`git ls-files -- .env` 空、`git log --all -- .env` 空、`git check-ignore -v .env` → `.gitignore:61:.env`、`stat -f '%Sp %z' .env` → `-rw------- 120`；未读取/未打印明文、未使用 `--exclude`、未删除；轮换/删除需业主书面批准。本轮自检仍报 `check_secrets` 3 项风险（critical=1、high=1、medium=1，均同源 `.env`）。
 - **D-031 证据**：`audit_evidence_dir` exit 0（无 `evidence/` 目录）；本轮只写单一 `AUDIT-RECEIPT.md`，未拆小文件、未生成 SHA256SUMS 清单。
 - **历史 tag**：20 个 tag 全部 `objecttype=commit`（lightweight），`v1.x` 命名，均不在 HEAD；未移动/删除/重打；`check_release` 阻断 `tag v1.7.3 不是 annotated tag（VER-12）` 与缺 `docs/releases/v1.7.3/`（REL-01），警告 tag 不在 HEAD。属 review-1213 A-13 决策项，本轮未动。
@@ -224,7 +224,17 @@ check_secrets       exit=1  3 项风险（medium=1, critical=1, high=1；均为 
 check_test_gate     exit=0  — guangeti: bash scripts/check.sh → exit 0（Ran 9 tests / OK）
 ```
 
-**整改后复跑**：见回填提交中更新的 §6 输出（`head=C1`、dirty=false，仅 `check_secrets` FAIL）。
+**整改后复跑**（`project_selfcheck.py --project guangeti --history --run-tests --json`，head `726d459`，dirty=false，2026-12-14 20:57）：
+
+```text
+result=FAIL（head=726d459 dirty=false）
+audit_projects      exit=0  issues=0 P0=0 P1=0 P2=0
+audit_evidence_dir  exit=0  无 evidence/ 目录
+check_handover      exit=0  ✅ guangeti
+check_drift         exit=0  ✅ 未发现文档漂移
+check_secrets       exit=1  3 项风险（medium=1, critical=1, high=1；均为 .env）
+check_test_gate     exit=0  — guangeti: bash scripts/check.sh → exit 0（Ran 9 tests / OK）
+```
 
 | 复验项 | 做法 | 结果 |
 |---|---|---|
