@@ -5,6 +5,9 @@
 > `docs/DATA-B.md`。**本文件转为历史留档**，不再作为执行指引；若要重跑或续训，看
 > `docs/PLAN-B.md` §5 与 `docs/DATA-B.md` §7 的复现步骤。
 
+> **2026-12-14 复核注记**：文中 §6 的 git 口径（禁止任何 git 写操作）已被 yiAgent D-032 取代；
+> 现行见 [`AGENTS.md`](../AGENTS.md) 硬性约束——只禁 `pull`/`push`/`reset`/`checkout`/改历史，业主授权的整改/编码会话可本地 `commit`（作者 `yiAgent` + trailer），不 push、不切分支；不要求 GitHub CLI，GitHub Desktop 可用，pull 不是 commit 前置。
+
 > 直接把下面「提示词正文」整段贴进新会话即可。
 
 ---
@@ -174,7 +177,9 @@ scripts/14_package.py        打包
 
 ### 6. 硬性约束（违反会让项目返工）
 
-- **不要执行任何 git 写操作**（add/commit/reset/checkout）——仓库由所有者本人管理。
+- **git 操作（2026-12-14 注记：历史口径已被 D-032 取代）**：只禁 `pull`/`push`/`reset`/`checkout`/改历史；
+  业主授权的整改/编码会话可本地 `add`/`commit`（作者 `yiAgent` + trailer），不 push、不切分支；
+  不要求 GitHub CLI，GitHub Desktop 可用，pull 不是 commit 前置。仓库由所有者本人管理。
 - **并发上限**：同时最多 **10 线程 / 20 核**。多进程脚本启动前必须
   `torch.set_num_threads(1)`、`cv2.setNumThreads(1)`、
   `OMP_NUM_THREADS=MKL_NUM_THREADS=OPENBLAS_NUM_THREADS=1`，

@@ -19,6 +19,7 @@
 - 新增 `audit/r01/AUDIT-RECEIPT.md`，逐条登记 W1 派发单问题状态（W1 派发单；影响：审计回执；验证：回执内命令）
 - 新增 `audit/r02/AUDIT-RECEIPT.md`，逐条登记 W2 扫描项（W2 回执补记；影响：审计留痕；验证：回执内命令）
 - 新增 `audit/review-1213/AUDIT-RECEIPT.md`（review-1213；影响：本轮自审留痕；验证：回执内命令）
+- 新增 `audit/review-1214/AUDIT-RECEIPT.md`（review-1214；影响：本轮自审留痕；验证：回执内命令）
 
 ### 变更
 
@@ -33,6 +34,7 @@
 - `docs/DATA.md` 补 A 线全版本 zip 校验和表与 P0-1 复现边界（W1 X-12/X-19；影响：发布台账；验证：`shasum -a 256`）
 - 文档地图登记现有 docs 状态，区分现行/历史/废弃（W1 M-P2-2；影响：文档检索；验证：`docs/README.md` 自检）
 - HANDOVER/AGENTS/README/文档地图对齐 review-1213 轮次与当前计划：`audit-baseline` 改为 commit、补 HANDOVER 必读指针、修正 PLAN-v1.5 历史定位（review-1213；影响：接手与检索；验证：`check_handover.py`、`97_check_terms.py`、`check_doc_numbers.py`）
+- HANDOVER/AGENTS/文档地图/OPERATING 对齐 review-1214 轮次与 v13 基线文案；历史提示词补现行 git 口径注记（review-1214 R14-01～R14-06；影响：接手与规范一致性；验证：`check_handover.py`、`check_claims.py`、`check_links.py`）
 
 ### 修复
 
@@ -46,6 +48,7 @@
 - 修正 `AGENTS.md` git 约束：只禁 `pull`/`push`/`reset`/`checkout`，授权整改/编码会话可本地 commit（业主 2026-12-13 澄清；A-10；影响：提交流程；验证：GIT-14 作者/ trailer）
 - 补齐 D-032 git 口径：不要求 GitHub CLI、GitHub Desktop 可用、pull 不是 commit 前置（A-12；影响：接手/提交；验证：`grep` AGENTS/OPERATING）
 - `.gitignore` 增加 `models/`、`weights/`、`*.pt`/`*.pth`/`*.ckpt`/`*.npz`/`*.pkl` 等兜底（A-11；影响：防模型权重误入库；验证：`git check-ignore` + `git ls-files -ci`）
+- 回填 v13 冻结台账 `committed_in=174692c` 并记入 `audit/facts/CHANGELOG.md`（review-1214 R14-07；影响：外部冻结台账可追溯；验证：`git log --diff-filter=A -- audit/facts/frozen-hashes-2026-11-15T1418.json`）
 
 ## [v1.7.3] - 2026-11-15
 

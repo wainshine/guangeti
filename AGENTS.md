@@ -1,6 +1,8 @@
 # AGENTS.md — 给接手的 agent
 
-本项目：从明代写本《四书白文》扫描本出发，做一套覆盖 CJK 基本区 20,992 字的 **馆阁体** 开源字体（OFL 1.1）。
+本项目：从三份明代写本扫描本出发，做三套覆盖 CJK 基本区 20,992 字的 **馆阁体** 开源字体（OFL 1.1）——
+A 线《四书白文》（`GuanGe Kai`）、B 线《史记》（`GuanGe Kai B`）、C 线《永乐大典》（`GuanGe Kai C`）；
+三线同仓、独立版本、独立发布。本文件以 A 线传承为主，B/C 线见 [`README-B.md`](README-B.md)、[`README-C.md`](README-C.md) 与 `*-B.md`/`*-C.md`。
 
 **接手或会话开工：先读 [`HANDOVER.md`](HANDOVER.md)**（当前状态/待办/坑/验证命令）；再读下面三个内容文件：
 
@@ -14,7 +16,7 @@
   作者 `yiAgent`，body 带问题ID与 `AI-Harness`/`AI-Model` trailer（GIT-14），不 push、不切分支。
   **不要求 GitHub CLI，GitHub Desktop 可用；pull 不是 commit 前置。** 仓库由用户本人管理。
 - **不要修改** `data/vendor/zi2zi-JiT/`（第三方克隆 + 本地 MPS 补丁，见 PROJECT_STATE §7.3）。
-- **不要**把 `史记...pdf` 的字形并入本字体：用户明确要求《史记》另立项目、单独训练。
+- **不要**把 `史记...pdf` 的字形并入 A 线字体：用户明确要求《史记》B 线独立训练、不并入 A 线。
   该任务已另立会话，交接提示词在 `docs/PROMPT-SHIJI.md`；
   产物固定为 `build/GuanGeKai-B-Regular.ttf` / `GuanGeKai-B-Real.ttf`（家族名 `GuanGe Kai B`），
   工作目录 `work-b/`，文档 `*-B.md`。**本会话（四书）不要碰这些路径。**
@@ -135,7 +137,7 @@ python3 -c "import json;d=json.load(open('release/provenance.json'));print(sum(v
   「欠训」假设被否证，模型在 ep60–80 就到顶。**不要再靠加轮数提升**，余量只在数据/容量/分辨率。
 - `zi2zi-JiT`：上游权重不可用（LICENSE 只覆盖 "Software"）；计划用 MIT 代码 + 自有数据从头训练（`main_jit.py` 已验证可跑）。
 - 换数据源（楷书字典类刻本）是唯一能根本改变 8% 覆盖率的路线。 <!-- term-ok -->
-  **《史记》不在本项目内**（用户已决定另立项目），要用须先取得所有者明确同意并更新本文件。
+  **《史记》字形不并入 A 线**（B 线独立维护；A 线要用须先取得所有者明确同意并更新本文件）。
 
 > 字重与风格结论以五项指标同时报告为准：Dice、墨量比、端帽 cap_mid、端帽 KS、笔内 std。
 > Dice 单独会奖励加粗；`18_eval.py` 的 `width_ratio` 对细笔画不稳，不得用于字重结论。
@@ -147,8 +149,8 @@ python3 -c "import json;d=json.load(open('release/provenance.json'));print(sum(v
 
 ## 当前计划
 
-**当前阶段（2026-12-13）**：review-1213 存量项目自审（自检 → 自修 → 自验 → 回执），以及 P0-2/P0-1 的方案决策。
-历史 W1 非代码整改、W2 测试门禁收口均已回执（`audit/r01/`、`audit/r02/`）；本轮回执见 `audit/review-1213/AUDIT-RECEIPT.md`。
+**当前阶段（2026-12-14）**：review-1214 存量项目自审（自检 → 自修 → 自验 → 回执），以及 P0-2/P0-1 的方案决策。
+历史 W1 非代码整改、W2 测试门禁收口、review-1213 自审均已回执（`audit/r01/`、`audit/r02/`、`audit/review-1213/`）；本轮回执见 `audit/review-1214/AUDIT-RECEIPT.md`。
 评估契约 v1、evaluator v2（结构 char_ok + TTF 工程检查 + 人评）、D1 100 字诊断、D2 单变量实验的
 草案见 `audit/M2-PLAN-v3.md`，**待所有者确认后才执行**；未确认前不训练、不 generate、不改制品。
 

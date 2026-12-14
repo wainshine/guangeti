@@ -527,3 +527,11 @@
   仅候选/技术预览，v1.3.0 继续稳定；不得宣称质量提升。
 - 不重打包接受差异：A provenance 无 real_single 子类；C release-c/stats 无 codepoints_total。
 - 待所有者 tag/publish；C 不打稳定 tag。
+
+## 2026-12-14 20:55 CST — review-1214：v13 committed_in 回填与规则文案对齐
+
+- 复核：`git log --diff-filter=A -- audit/facts/frozen-hashes-2026-11-15T1418.json` → `174692c`（2026-11-15 14:22，v13 入库提交）。
+- 回填 v13 `committed_in = 174692c092b9ce258b86b2b5b0feed796813ebc1 (2026-11-15 14:22；v13 入库提交；review-1214 回填)`；按 OPERATING §5 由 CHANGELOG 回填。
+- `audit/OPERATING.md`：标题 v1.2.2→v1.2.3；§5 基线文案 v9→v10 改为 v13→v14，与头部/§7 对齐。
+- 本轮仅改文档与 audit 台账，未改 `scripts/`/`data/`/制品，v13 仍为交付基线，不新建 v14。
+- 回执：`audit/review-1214/AUDIT-RECEIPT.md`（R14-07）。

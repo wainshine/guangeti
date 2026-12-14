@@ -54,18 +54,18 @@ guangeti/
 
 | # | 文档 | 路径 | 状态 | 最后更新 | 说明 |
 |---|---|---|---|---|---|
-| 1 | 交接文档 | `HANDOVER.md` | 生效 | 2026-11-30 | 当前状态、待办、坑、下一步 |
-| 2 | 变更日志 | `CHANGELOG.md` | 生效 | 2026-12-13 | 用户/下游可感知变化 |
+| 1 | 交接文档 | `HANDOVER.md` | 生效 | 2026-12-14 | 当前状态、待办、坑、下一步 |
+| 2 | 变更日志 | `CHANGELOG.md` | 生效 | 2026-12-14 | 用户/下游可感知变化 |
 | 3 | 对外契约 | `CONTRACTS.md` | 生效 | 2026-11-30 | 字体交付不变量 |
 | 4 | 决策记录 | `DECISIONS.md` | 生效 | 2026-11-30 | 关键取舍 |
 | 5 | 规格 SSOT | `project.md` | 生效 | 2026-11-30 | 目标/架构/接口指针 |
-| 6 | 交接规则 | `AGENTS.md` | 生效 | 2026-12-13 | 硬约束、发布流程、常见坑 |
+| 6 | 交接规则 | `AGENTS.md` | 生效 | 2026-12-14 | 硬约束、发布流程、常见坑 |
 | 7 | 项目状态 | `docs/PROJECT_STATE.md` | 生效 | 2026-11-15 | A 线详细状态与审计方法 |
-| 8 | 数据与许可 | `docs/DATA.md` | 生效 | 2026-11-15 | A 线数据、许可、校验和 |
+| 8 | 数据与许可 | `docs/DATA.md` | 生效 | 2026-12-13 | A 线数据、许可、校验和 |
 | 9 | B 线数据 | `docs/DATA-B.md` | 生效 | 2026-11-15 | B 线数据与校验和 |
 | 10 | C 线数据 | `docs/DATA-C.md` | 生效 | 2026-11-15 | C 线数据与校验和 |
 | 11 | 实验记录 | `docs/EXPERIMENTS.md` | 生效 | 2026-11-14 | A 线 E1–E40 |
-| 12 | B 线实验 | `docs/EXPERIMENTS-B.md` | 生效 | 2026-11-15 | B 线 GAN 实验 |
+| 12 | B 线实验 | `docs/EXPERIMENTS-B.md` | 生效 | 2026-12-13 | B 线 GAN 实验 |
 | 13 | C 线实验 | `docs/EXPERIMENTS-C.md` | 生效 | 2026-11-24 | C 线实验 |
 | 14 | 术语 | `docs/GLOSSARY.md` | 生效 | 2026-11-14 | 命名/字集唯一口径 |
 | 15 | 勘误 | `docs/ERRATA.md` | 生效 | 2026-11-14 | 历史更正，只追加 |
@@ -78,16 +78,17 @@ guangeti/
 | 22 | 当前计划 | `docs/PLAN-v1.5.md` | 历史 | 2026-10-25 | 当前计划以 AGENTS 为准 |
 | 23 | 作废计划 | `docs/PLAN-v1.4.md` 等 | 废弃 | 2026-10-28 | 文首已标注 |
 | 24 | A 线审计 | `docs/AUDIT-2026-11-14.md` 等 | 历史 | 2026-11-14 | 只追加 |
-| 25 | 运行规则 | `audit/OPERATING.md` | 生效 | 2026-11-15 | 主会话/协作规则 |
+| 25 | 运行规则 | `audit/OPERATING.md` | 生效 | 2026-12-14 | 主会话/协作规则 |
 | 26 | 三线状态核查 | `audit/STATUS-2026-11-15.md` | 历史 | 2026-11-15 | 快照 |
 | 27 | W1 派发单回执 | `audit/r01/AUDIT-RECEIPT.md` | 历史 | 2026-11-30 | 整改回执 |
 | 28 | W2 扫描回执 | `audit/r02/AUDIT-RECEIPT.md` | 历史 | 2026-12-01 | 整改回执 |
-| 29 | review-1213 自审回执 | `audit/review-1213/AUDIT-RECEIPT.md` | 生效 | 2026-12-13 | 本轮自审（不替代 L2） |
-| 30 | 项目 README | `README.md` / `README-B.md` / `README-C.md` | 生效 | 2026-11-15 | 用户入口 |
+| 29 | review-1213 自审回执 | `audit/review-1213/AUDIT-RECEIPT.md` | 历史 | 2026-12-14 | 上一轮自审（不替代 L2） |
+| 30 | 项目 README | `README.md` / `README-B.md` / `README-C.md` | 生效 | 2026-12-13 | 用户入口 |
 | 31 | B 线受影响码位 | `docs/B-AFFECTED-CODEPOINTS.md` | 草稿 | 2026-11-22 | 标签/码位风险清单 |
 | 32 | M2 训练评价计划 | `audit/M2-PLAN-v3.md` | 草案 | 2026-11-20 | 评估契约/诊断计划输入 |
-| 33 | 会话交接提示词 | `docs/PROMPT-SHIJI.md`、`docs/PROMPT-YONGLE.md` | 历史 | 2026-10-25 | B/C 线另立会话的交接提示词，只读 |
+| 33 | 会话交接提示词 | `docs/PROMPT-SHIJI.md`、`docs/PROMPT-YONGLE.md` | 历史 | 2026-12-14 | 历史留档；2026-12-14 补现行 git 口径注记 |
 | 34 | 历史发布说明（docs 根） | `docs/RELEASE-v1.7.1.md`、`docs/RELEASE-v1.2.4-B.md` 等 | 历史 | 各版本日 | 已发布版本说明，只追加不修改 |
+| 35 | review-1214 自审回执 | `audit/review-1214/AUDIT-RECEIPT.md` | 生效 | 2026-12-14 | 本轮自审（不替代 L2） |
 
 ## 5. 新文档放哪
 

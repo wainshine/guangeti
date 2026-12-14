@@ -8,7 +8,7 @@
  "last_non_audit_commit": "b873cbeedd243bfdc8eaa36fa4f11543f63947ec",
  "last_non_audit_subject": "更新（A/B/C 打包、C release note 修正；工作区干净）",
  "git_status_at_capture": [],
- "committed_in": "pending（v13 自身所在提交；由下一次快照/CHANGELOG 回填）",
+ "committed_in": "174692c092b9ce258b86b2b5b0feed796813ebc1 (2026-11-15 14:22；v13 入库提交；review-1214 回填)",
  "previous_snapshot": {
   "file": "audit/facts/frozen-hashes-2026-11-14T1618.json",
   "committed_in": "ce8f1af"
@@ -284,7 +284,7 @@
   "C": "v1.4.0 候选：unseen/page 指标不优于 v1.3.0，ribbon 9.05% vs 6.25%；完整质量门未签；release-c/stats 无 codepoints_total（不重打包，已接受）"
  },
  "open_facts": [
-  "主会话：v13 committed_in 回填；标签/GitHub 由所有者执行",
+  "标签/GitHub 由所有者执行（v13 committed_in 已于 2026-12-14 review-1214 回填）",
   "A/B：发 v1.7.3/v1.2.5；C：v1.4.0 仅候选/技术预览，v1.3.0 继续稳定",
   "C 下一轮：模型未改善，需诊断/重训；不得把 v1.4.0 作为质量升级"
  ],
