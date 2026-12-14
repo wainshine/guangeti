@@ -159,6 +159,21 @@ python3 scripts/14_package.py          # 發布包
 基線字體 `data/base/LXGWWenKai-Regular.ttf` 需自行從
 [LXGW WenKai releases](https://github.com/lxgw/LxgwWenKai/releases) 下載（同樣不入庫）。
 
+## 測試與門禁
+
+本輪 review-1214 自審：`tests/` 與本地門禁聲明已與實際一致（無新增執行依賴）。
+
+```bash
+bash scripts/check.sh   # 本地門禁：tests/ + 術語檢查 + 文檔數字檢查；必須 exit 0
+python3 -m unittest discover -s tests   # 僅跑 tests/（stdlib unittest，9 例）
+```
+
+- `scripts/check.sh`：目前輸出 `9 tests OK` + `TERMS OK` + `DOC NUMBERS OK` + `GATE OK`；
+  另有 5 條 `ResourceWarning`（`scripts/atomic_jsonl.py:39` 等檔案句柄未關，已登記 HANDOVER 待辦，不影響退出碼）。
+- 治理側只讀自檢：`python3 ../yiAgent/scripts/project_selfcheck.py --project guangeti --history --run-tests --json`
+  （目前僅 `check_secrets` 因 `.env` 未處置而 FAIL，見 [HANDOVER.md](HANDOVER.md)）。
+- 測試範圍：`tests/test_punct_set.py`（字集 20,992 + 42 = 21,034 口徑）與 `tests/test_atomic_jsonl.py`（原子寫入/追加）。
+
 ## 已知限制
 
 * 生成字形（18,731 字）的骨架來自基線字體，筆形由 **GAN** 生成（v1.5.0 起；僅 4.1% 觸發守衛時

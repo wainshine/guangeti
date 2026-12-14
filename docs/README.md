@@ -83,7 +83,7 @@ guangeti/
 | 27 | W1 派发单回执 | `audit/r01/AUDIT-RECEIPT.md` | 历史 | 2026-11-30 | 整改回执 |
 | 28 | W2 扫描回执 | `audit/r02/AUDIT-RECEIPT.md` | 历史 | 2026-12-01 | 整改回执 |
 | 29 | review-1213 自审回执 | `audit/review-1213/AUDIT-RECEIPT.md` | 历史 | 2026-12-14 | 上一轮自审（不替代 L2） |
-| 30 | 项目 README | `README.md` / `README-B.md` / `README-C.md` | 生效 | 2026-12-13 | 用户入口 |
+| 30 | 项目 README | `README.md` / `README-B.md` / `README-C.md` | 生效 | 2026-12-14 | 用户入口（含测试/门禁声明） |
 | 31 | B 线受影响码位 | `docs/B-AFFECTED-CODEPOINTS.md` | 草稿 | 2026-11-22 | 标签/码位风险清单 |
 | 32 | M2 训练评价计划 | `audit/M2-PLAN-v3.md` | 草案 | 2026-11-20 | 评估契约/诊断计划输入 |
 | 33 | 会话交接提示词 | `docs/PROMPT-SHIJI.md`、`docs/PROMPT-YONGLE.md` | 历史 | 2026-12-14 | 历史留档；2026-12-14 补现行 git 口径注记 |

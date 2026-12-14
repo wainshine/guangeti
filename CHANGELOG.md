@@ -49,6 +49,7 @@
 - 补齐 D-032 git 口径：不要求 GitHub CLI、GitHub Desktop 可用、pull 不是 commit 前置（A-12；影响：接手/提交；验证：`grep` AGENTS/OPERATING）
 - `.gitignore` 增加 `models/`、`weights/`、`*.pt`/`*.pth`/`*.ckpt`/`*.npz`/`*.pkl` 等兜底（A-11；影响：防模型权重误入库；验证：`git check-ignore` + `git ls-files -ci`）
 - 回填 v13 冻结台账 `committed_in=174692c` 并记入 `audit/facts/CHANGELOG.md`（review-1214 R14-07；影响：外部冻结台账可追溯；验证：`git log --diff-filter=A -- audit/facts/frozen-hashes-2026-11-15T1418.json`）
+- 根 `README.md` 补「測試與門禁」声明并标注本轮 review-1214；`docs/README.md` 第 30 行 README 最后更新同步 2026-12-14（review-1214 差异核对；影响：README 与实际门禁一致；验证：`bash scripts/check.sh`）
 
 ## [v1.7.3] - 2026-11-15
 

@@ -256,3 +256,41 @@ check_test_gate     exit=0  — guangeti: bash scripts/check.sh → exit 0（Ran
 
 - 复验人：治理侧/审计会话（待指派；本会话为自审方，不代签）｜复验日期：待定｜结论：**待复验**（R14-01～R14-07 已闭环；R14-08 范围外 P3、A-01/A-13 上轮遗留待业主）。
 - 签字：不需要人工 md 签字；验收结论以治理仓 `reports/CURRENT.md` 与审计台账为准（AUD-27）。
+
+## 7. 回执附记 — review-1214 差异核对（2026-12-14 21:12）
+
+> 触发：review-1214 基本跑完后的差异核对指令（只核对“回执/本轮文档是否 review-1214”，不重审、不动 P0/凭据/历史、不改治理仓）。
+> 依据：治理仓 `docs/14-项目注册与接入.md` §14.3.1 步骤 6「本轮文档同步」（治理仓 HEAD `66d4fd6`，只读；`git -C ../yiAgent status --porcelain` 为空）。
+
+### 7.1 核对结果
+
+| 文档 | 核对点 | 结果 |
+|---|---|---|
+| `audit/review-1214/AUDIT-RECEIPT.md` | 轮次/基线/报告 ID | ✅ 已是 review-1214（基线 `fcbe9c4`；报告 `none`，L1 自审）；未把 review-1213 当本轮 |
+| `docs/README.md` | 本轮审计回执路径 | ✅ 第 35 行 `audit/review-1214/` 为本轮；第 29 行 review-1213 为历史 |
+| `HANDOVER.md` | 日期/轮次/基线/待办/下一步 | ✅ 2026-12-14 / `audit-round: review-1214` / `audit-baseline: fcbe9c4`；第 43 行待办、第 123 行下一步均为 review-1214 |
+| `AGENTS.md` | 当前轮次 | ✅ 第 152–153 行当前阶段 review-1214；review-1213 仅历史回执 |
+| `README.md` | 测试/门禁声明 | ⚠️→✅ 原文无测试/门禁声明、无 review-1214；已补「測試與門禁」段（第 162 行起）并标注本轮 review-1214 |
+
+### 7.2 附记修改与证据
+
+- 修改文件：`README.md`（新增「測試與門禁」段，繁體以符合 README 語言規則）、`docs/README.md`（第 30 行 README 最后更新 2026-12-14，含测试/门禁声明）、`CHANGELOG.md`（新增第 52 行登记差异核对）；本次提交见 `git log -1`（作者 `yiAgent`，trailers 齐备，未 push/pull）。
+- 未重审、未改回执主体（§1–§6 原有编号/结论/计数未变，历史轮次未覆盖）；未动 `.env`、tag、`scripts/`、`data/`、`build/`、`release*/`；未改治理仓。
+
+```text
+时间：2026-12-14 21:12（Asia/Shanghai）
+$ grep -c "review-1214" README.md HANDOVER.md AGENTS.md docs/README.md
+  → 1 / 11 / 2 / 1（均为当前轮次，非 review-1213；回执 L3 轮次为 review-1214）
+$ grep -n "review-1214" README.md docs/README.md
+  → README.md:164（本輪 review-1214 自審…）；docs/README.md:91（第 35 行本轮回执）
+$ bash scripts/check.sh
+  → Ran 9 tests OK；TERMS OK；DOC NUMBERS OK；GATE OK；exit 0（5 条 ResourceWarning 同前）
+$ python3 ../yiAgent/scripts/check_handover.py --root /Users/wainshine/newAI --projects guangeti → 不合格 0
+$ python3 ../yiAgent/scripts/check_claims.py --root . → 错误 0｜警告 0
+$ python3 ../yiAgent/scripts/check_links.py --root . → 42 处均为归档快照（活文档 0；同前）
+$ git status --short → 提交前 4 个改动文件；提交后为空
+$ git -C ../yiAgent status --porcelain → （空）；治理仓 HEAD 66d4fd6（只读）
+```
+
+- **附记提交**：本附记与 `README.md`/`docs/README.md`/`CHANGELOG.md` 随本次提交落盘；最终 HEAD 以 `git log -1` 为准。
+- **结论**：回执与四份本轮文档现均显式指向 review-1214；历史 review-1213 保留且标注为历史；无 review-1213 当本轮残留；P0/凭据未动，仍待业主。
