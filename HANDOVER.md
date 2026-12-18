@@ -1,11 +1,11 @@
 # guangeti 交接文档（HANDOVER）
 
 > 文档ID：`GGT-HO-001`｜状态：生效｜归属：主会话｜生效：`2026-11-30`
-> 更新：`2026-12-18 20:30`｜更新者：review-1218 自审会话（lead）｜session_type：审计/整改
+> 更新：`2026-12-18 19:41`｜更新者：review-1218 自审会话（lead）｜session_type：审计/整改
 > session-id：`review-1218/guangeti/lead`｜goal：完成 review-1218 自审→自修→自验，落 `audit/review-1218/AUDIT-RECEIPT.md`
 > 下一步执行者：主会话（回执复验/提交协调）｜writer/until：`lead` / `2026-12-18 23:59`
 > known_gaps：`.env` 仍含 key，待业主决定轮换/删除（P0）；20 个历史 tag 全 lightweight，待业主决策（P2）；`check_release` 仍报缺 `docs/releases/v1.7.3/`；P0-1/P0-2/X-11/X-12/X-13 待业主决策或重跑；`scripts/atomic_jsonl.py:39` 文件句柄未关闭（P3，待编码轮）
-> audit-round：`review-1218`｜audit-baseline：`cd54ac6`（本轮自审对象 commit；上一轮 review-1214 回执 `audit/review-1214/AUDIT-RECEIPT.md`；review-1214 整改提交 `726d459`；本轮回执提交见 `git log -1`）
+> audit-round：`review-1218`｜audit-baseline：`cd54ac6`（本轮自审对象 commit；上一轮 review-1214 回执 `audit/review-1214/AUDIT-RECEIPT.md`；review-1214 整改提交 `726d459`；review-1218 整改提交 `769e43a`；回执回填提交见 `git log -1`）
 > 关联：[README](README.md)、[project.md](project.md)、[CHANGELOG](CHANGELOG.md)、[AGENTS](AGENTS.md)、[本轮回执](audit/review-1218/AUDIT-RECEIPT.md)
 
 ## 1. 状态快照
@@ -13,7 +13,7 @@
 | 项 | 值 |
 |---|---|
 | 当前版本 | A `1.7.3` / B `1.2.5` / C `1.4.0`（唯一源：`VERSION`、`VERSION.B`、`VERSION.C`） |
-| Git 分支 / HEAD | `main` / 以 `git log -1` 为准（本轮自审基线 `cd54ac6`；review-1214 整改提交 `726d459`；本轮回执回填提交见 HEAD） |
+| Git 分支 / HEAD | `main` / 以 `git log -1` 为准（本轮自审基线 `cd54ac6`；review-1218 整改提交 `769e43a`；本轮回执回填提交见 HEAD） |
 | 未提交改动 | **无**：本轮改动按 D-032/GIT-14 本地提交（不 push/pull） |
 | 版本域 | 产品版本（三产品线同仓） |
 | 最近一次验证 | `project_selfcheck --history --run-tests --json` → 仅 `check_secrets` FAIL（`.env`，继承 P0）；`audit_evidence_dir` OK；`bash scripts/check.sh` → GATE OK；`13_qa` 20992/20992 + real-subset 2261/2261；`83` A/B INTACT；`31 --check-release` OK；`shasum -a 256 -c release*/SHA256SUMS` 全 OK（2026-12-18） |

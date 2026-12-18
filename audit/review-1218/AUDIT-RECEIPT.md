@@ -2,7 +2,7 @@
 
 > 回执ID：`RCPT-GGT-20261218-01`｜对应报告ID：`none`（业务仓自服务自审 L1，无治理侧 AUD 报告；**自审不替代 L2**）
 > 审计轮次：`review-1218`｜整改执行：`lead`（DSH 项目主会话，自审→自修→自验；未启用子智能体）｜回执提交：`2026-12-18`｜复验状态：**待复验**（自审不替代 L2；A-01 P0 与 A-13 决策待业主）
-> 整改基线：`audit-baseline: cd54ac6`（本轮自审对象 commit；上一轮回执 [audit/review-1214/AUDIT-RECEIPT.md](../review-1214/AUDIT-RECEIPT.md)）｜整改提交：`@@COMMIT@@`；回执回填提交见 `git log -1`
+> 整改基线：`audit-baseline: cd54ac6`（本轮自审对象 commit；上一轮回执 [audit/review-1214/AUDIT-RECEIPT.md](../review-1214/AUDIT-RECEIPT.md)）｜整改提交：`769e43a`；回执回填提交见 `git log -1`
 > 自检：`GOV_PATH=/Users/wainshine/newAI/yiAgent; python3 "$GOV_PATH/scripts/project_selfcheck.py" --project guangeti --repo "$PWD" --json` → `result=FAIL`（仅 `check_secrets`，`.env`，继承 P0）；`audit_evidence_dir` exit 0；`dirty=false`（摘要见 §6）
 > 关联：[AGENTS](../../AGENTS.md)、[HANDOVER](../../HANDOVER.md)、[CONTRACTS](../../CONTRACTS.md)、[CHANGELOG](../../CHANGELOG.md)、[上一轮回执](../review-1214/AUDIT-RECEIPT.md)
 
@@ -35,15 +35,15 @@
 
 | 问题ID | 等级 | 整改动作（改了什么） | 修改文件 | commit | 复现/验证命令 | 实际结果 | 自检结论 |
 |---|---|---|---|---|---|---|---|
-| R18-01 | P2（D1/D10） | HANDOVER 更新者/session-id/audit-round/audit-baseline/验证/待办/下一步均停 review-1214；刷新为 review-1218、`audit-baseline: cd54ac6`、验证表 2026-12-18、回执链接；最近完成的事由 6 条收为 5 条 | `HANDOVER.md` | `@@COMMIT@@` | `grep -nE "session-id\|audit-round\|audit-baseline\|review-1218 回执复验" HANDOVER.md`；`python3 ../yiAgent/scripts/check_handover.py --root /Users/wainshine/newAI --projects guangeti` | 第 5/8/42 行命中 review-1218；`不合格 0`，exit 0 | 已闭环 |
-| R18-02 | P2（D1） | AGENTS「当前计划」仍写 review-1214，且历史回执清单漏 review-1214；改为 2026-12-18 / review-1218，并补 review-1214 历史回执指针 | `AGENTS.md` | `@@COMMIT@@` | `grep -nE "当前阶段\|本轮回执" AGENTS.md`；`python3 ../yiAgent/scripts/check_claims.py --root .` | 第 152–153 行命中 review-1218 与 review-1214 历史；`错误 0｜警告 0` | 已闭环 |
-| R18-03 | P2（D1） | 文档地图未登记 review-1218、review-1214 回执仍标“生效”、HANDOVER/CHANGELOG/AGENTS/README 的“最后更新”未刷 2026-12-18；补第 36 行、review-1214 改历史、日期刷新 | `docs/README.md` | `@@COMMIT@@` | `grep -nE "review-1214 自审回执\|review-1218 自审回执\|^\| 1 \| 交接\|^\| 6 \| 交接\|^\| 30 \| 项目" docs/README.md`；`python3 ../yiAgent/scripts/check_links.py --root .` | 第 57/62/86/91/92 行命中；活文档断链 0（42 处为归档快照） | 已闭环 |
-| R18-04 | P3（D1） | 根 `README.md`「測試與門禁」仍标 review-1214；改为 review-1218，测试/门禁声明与实际一致（9 用例、5 条已知 ResourceWarning 未变） | `README.md` | `@@COMMIT@@` | `grep -n "review-1218" README.md`；`bash scripts/check.sh` | 第 164 行命中；`GATE OK`，exit 0 | 已闭环 |
-| R18-05 | P3（D8） | CHANGELOG `[未发布]` 未记录 review-1218；在新增/变更/修复各补一条 | `CHANGELOG.md` | `@@COMMIT@@` | `grep -n "review-1218" CHANGELOG.md` | 第 23/39/55 行命中 | 已闭环 |
-| R18-06 | P2（D7） | HANDOVER「环境状态」未按 SEC-06 列 `.env` 文件名/环境变量名/轮换日期；补 `.env`（gitignored、0600、mtime 2026-10-30）、变量名 `VISION_API_KEY`/`VISION_BASE_URL`/`VISION_MODEL`（不记值）、90 天约至 2027-01-28 待业主确认；不声称已轮换 | `HANDOVER.md` | `@@COMMIT@@` | `grep -n "环境状态" HANDOVER.md`；`git check-ignore -v .env`；`stat -f '%Sp %z %Sm' .env` | 第 22 行含 3 个变量名与期限；`.gitignore:61:.env`；`-rw------- 120 Oct 30 12:17:19 2026` | 已闭环 |
-| R18-07 | P3（D1） | `audit/facts/CHANGELOG.md` 未记 review-1218 台账变更；追加 2026-12-18 条目（复核/文档同步/未改制品/回执指针） | `audit/facts/CHANGELOG.md` | `@@COMMIT@@` | `grep -n "review-1218" audit/facts/CHANGELOG.md` | 第 539/542/544 行命中 | 已闭环 |
+| R18-01 | P2（D1/D10） | HANDOVER 更新者/session-id/audit-round/audit-baseline/验证/待办/下一步均停 review-1214；刷新为 review-1218、`audit-baseline: cd54ac6`、验证表 2026-12-18、回执链接；最近完成的事由 6 条收为 5 条 | `HANDOVER.md` | `769e43a` | `grep -nE "session-id\|audit-round\|audit-baseline\|review-1218 回执复验" HANDOVER.md`；`python3 ../yiAgent/scripts/check_handover.py --root /Users/wainshine/newAI --projects guangeti` | 第 5/8/42 行命中 review-1218；`不合格 0`，exit 0 | 已闭环 |
+| R18-02 | P2（D1） | AGENTS「当前计划」仍写 review-1214，且历史回执清单漏 review-1214；改为 2026-12-18 / review-1218，并补 review-1214 历史回执指针 | `AGENTS.md` | `769e43a` | `grep -nE "当前阶段\|本轮回执" AGENTS.md`；`python3 ../yiAgent/scripts/check_claims.py --root .` | 第 152–153 行命中 review-1218 与 review-1214 历史；`错误 0｜警告 0` | 已闭环 |
+| R18-03 | P2（D1） | 文档地图未登记 review-1218、review-1214 回执仍标“生效”、HANDOVER/CHANGELOG/AGENTS/README 的“最后更新”未刷 2026-12-18；补第 36 行、review-1214 改历史、日期刷新 | `docs/README.md` | `769e43a` | `grep -nE "review-1214 自审回执\|review-1218 自审回执\|^\| 1 \| 交接\|^\| 6 \| 交接\|^\| 30 \| 项目" docs/README.md`；`python3 ../yiAgent/scripts/check_links.py --root .` | 第 57/62/86/91/92 行命中；活文档断链 0（42 处为归档快照） | 已闭环 |
+| R18-04 | P3（D1） | 根 `README.md`「測試與門禁」仍标 review-1214；改为 review-1218，测试/门禁声明与实际一致（9 用例、5 条已知 ResourceWarning 未变） | `README.md` | `769e43a` | `grep -n "review-1218" README.md`；`bash scripts/check.sh` | 第 164 行命中；`GATE OK`，exit 0 | 已闭环 |
+| R18-05 | P3（D8） | CHANGELOG `[未发布]` 未记录 review-1218；在新增/变更/修复各补一条 | `CHANGELOG.md` | `769e43a` | `grep -n "review-1218" CHANGELOG.md` | 第 23/39/55 行命中 | 已闭环 |
+| R18-06 | P2（D7） | HANDOVER「环境状态」未按 SEC-06 列 `.env` 文件名/环境变量名/轮换日期；补 `.env`（gitignored、0600、mtime 2026-10-30）、变量名 `VISION_API_KEY`/`VISION_BASE_URL`/`VISION_MODEL`（不记值）、90 天约至 2027-01-28 待业主确认；不声称已轮换 | `HANDOVER.md` | `769e43a` | `grep -n "环境状态" HANDOVER.md`；`git check-ignore -v .env`；`stat -f '%Sp %z %Sm' .env` | 第 22 行含 3 个变量名与期限；`.gitignore:61:.env`；`-rw------- 120 Oct 30 12:17:19 2026` | 已闭环 |
+| R18-07 | P3（D1） | `audit/facts/CHANGELOG.md` 未记 review-1218 台账变更；追加 2026-12-18 条目（复核/文档同步/未改制品/回执指针） | `audit/facts/CHANGELOG.md` | `769e43a` | `grep -n "review-1218" audit/facts/CHANGELOG.md` | 第 539/542/544 行命中 | 已闭环 |
 
-**填写规则说明**：`修改文件` 只列实际改动；`commit` 为本轮整改提交 `@@COMMIT@@`（回执回填提交见 `git log -1`）；`复现/验证命令` 均在仓库根或治理仓根可独立运行；结转项见 §4。
+**填写规则说明**：`修改文件` 只列实际改动；`commit` 为本轮整改提交 `769e43a`（回执回填提交见 `git log -1`）；`复现/验证命令` 均在仓库根或治理仓根可独立运行；结转项见 §4。
 
 ## 3. 逐条证据
 
@@ -181,7 +181,7 @@
 
 - **`.env` 非误报**：只核对元数据：`git ls-files -- .env` 空、`git log --all -- .env` 空、`git check-ignore -v .env` → `.gitignore:61:.env`、`stat -f '%Sp %z %Sm' .env` → `-rw------- 120 Oct 30 12:17:19 2026`；本轮只提取变量名 `VISION_API_KEY`/`VISION_BASE_URL`/`VISION_MODEL`，未读取/未打印/未提交/未删除/未修改值；未使用 `--exclude`。`check_secrets` 3 项风险均同源 `.env`（critical=1/high=1/medium=1）。
 - **`check_secrets` 扫描完整性**：本轮 JSON 报 `files_scanned=499`、`files_skipped=19501`、`files_skipped_large=10`、`partial=true`（达到 `--max-files=20000` 上限）；这是工具/大仓限制，属已知盲区，未作为“零风险”的依据；`check_test_gate` 等不受影响。
-- **提交**：整改提交 `@@COMMIT@@`；回执回填提交见 `git log -1`；作者/committer 为 `yiAgent <yiAgent@local>`、body 带问题ID与 `AI-Harness`/`AI-Model` trailer（GIT-14）；未 push/pull、未切分支、未改历史；`git status --short` 在提交后为空（基线清单为空）。
+- **提交**：整改提交 `769e43a`；回执回填提交见 `git log -1`；作者/committer 为 `yiAgent <yiAgent@local>`、body 带问题ID与 `AI-Harness`/`AI-Model` trailer（GIT-14）；未 push/pull、未切分支、未改历史；`git status --short` 在提交后为空（基线清单为空）。
 - **D-031 证据**：`audit_evidence_dir` exit 0（无 `evidence/` 目录）；本轮只写单一 `audit/review-1218/AUDIT-RECEIPT.md`，未拆小文件、未生成 SHA256SUMS 清单。
 - **历史 tag**：20 个 tag 全部 lightweight（`git for-each-ref refs/tags --format='%(objecttype)' | sort | uniq -c` → `20 commit`）；未移动/删除/重打；`check_release` 阻断见 §4 A-13。`docs/releases/v1.7.3/` 缺失未补建（发布流程范围外，与 A-13 同批由业主决定）。
 - **断链**：`check_links` 42 处均在 `release*/README.md` 与 `work-c/*_backup/` 历史归档快照；根/`docs`/`audit` 活文档 0 断链。本轮新增链接均可达。
@@ -207,10 +207,10 @@ check_test_gate     exit=0  — guangeti: bash scripts/check.sh → exit 0（Ran
 其余 gate 同上（check_secrets exit=1 不变）
 ```
 
-**整改后复跑**（head `@@COMMIT@@`，dirty=false，`--json` 与 `--history --run-tests --json` 均复跑；摘要）：
+**整改后复跑**（head `769e43a`，dirty=false，`--json` 与 `--history --run-tests --json` 均复跑；摘要）：
 
 ```text
-result=FAIL（head=@@COMMIT@@ dirty=false）
+result=FAIL（head=769e43a dirty=false）
 audit_projects      exit=0  issues=0 P0=0 P1=0 P2=0
 audit_evidence_dir  exit=0  无 evidence/ 目录
 check_handover      exit=0  ✅ guangeti
