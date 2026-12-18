@@ -535,3 +535,10 @@
 - `audit/OPERATING.md`：标题 v1.2.2→v1.2.3；§5 基线文案 v9→v10 改为 v13→v14，与头部/§7 对齐。
 - 本轮仅改文档与 audit 台账，未改 `scripts/`/`data/`/制品，v13 仍为交付基线，不新建 v14。
 - 回执：`audit/review-1214/AUDIT-RECEIPT.md`（R14-07）。
+
+## 2026-12-18 19:40 CST — review-1218：本轮文档同步与回执
+
+- 复核开工 HEAD `cd54ac6`（clean，dirty=false）：`project_selfcheck --history --run-tests --json` 仍仅 `check_secrets` FAIL（`.env` 3 项：critical=1/high=1/medium=1；未跟踪/无历史/已 ignore）；其余门禁 exit 0；`bash scripts/check.sh`、`13_qa`、`83`、`31 --check-release`、`release*/SHA256SUMS` 通过。
+- 本轮文档同步：HANDOVER/AGENTS/README/docs/README/CHANGELOG 对齐 review-1218 与 `cd54ac6` 基线；HANDOVER 环境状态按 SEC-06 只写 `.env` 文件名、`VISION_API_KEY`/`VISION_BASE_URL`/`VISION_MODEL` 变量名（不含值）与 90 天期限；docs/README 登记 review-1218 回执、review-1214 降为历史。
+- 未改 `scripts/`/`data/`/`build/`/`release*/`/制品；v13 仍为交付基线，不新建 v14。
+- 回执：`audit/review-1218/AUDIT-RECEIPT.md`（新增 R18-01～R18-07 已闭环；A-01 P0、A-13 P2、R14-08 P3 结转）。

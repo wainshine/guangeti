@@ -161,7 +161,7 @@ python3 scripts/14_package.py          # 發布包
 
 ## 測試與門禁
 
-本輪 review-1214 自審：`tests/` 與本地門禁聲明已與實際一致（無新增執行依賴）。
+本輪 review-1218 自審：`tests/` 與本地門禁聲明已與實際一致（無新增執行依賴）。
 
 ```bash
 bash scripts/check.sh   # 本地門禁：tests/ + 術語檢查 + 文檔數字檢查；必須 exit 0

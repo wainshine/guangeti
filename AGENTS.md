@@ -149,8 +149,8 @@ python3 -c "import json;d=json.load(open('release/provenance.json'));print(sum(v
 
 ## 当前计划
 
-**当前阶段（2026-12-14）**：review-1214 存量项目自审（自检 → 自修 → 自验 → 回执），以及 P0-2/P0-1 的方案决策。
-历史 W1 非代码整改、W2 测试门禁收口、review-1213 自审均已回执（`audit/r01/`、`audit/r02/`、`audit/review-1213/`）；本轮回执见 `audit/review-1214/AUDIT-RECEIPT.md`。
+**当前阶段（2026-12-18）**：review-1218 存量项目自审（自检 → 自修 → 自验 → 回执），以及 P0-2/P0-1 的方案决策。
+历史 W1 非代码整改、W2 测试门禁收口、review-1213 与 review-1214 自审均已回执（`audit/r01/`、`audit/r02/`、`audit/review-1213/`、`audit/review-1214/`）；本轮回执见 `audit/review-1218/AUDIT-RECEIPT.md`。
 评估契约 v1、evaluator v2（结构 char_ok + TTF 工程检查 + 人评）、D1 100 字诊断、D2 单变量实验的
 草案见 `audit/M2-PLAN-v3.md`，**待所有者确认后才执行**；未确认前不训练、不 generate、不改制品。
 
